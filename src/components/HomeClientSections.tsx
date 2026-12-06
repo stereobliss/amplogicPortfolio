@@ -12,6 +12,7 @@ import { SectionEyebrow } from "./BrandMark";
 import { PortfolioCard } from "./PortfolioCard";
 import { ScrollReveal } from "./ScrollReveal";
 import { useStudio } from "./StudioProvider";
+import { YouTubeSection } from "./YouTubeSection";
 
 export function HomeClientSections() {
   const { activeTrack, isPlaying, playTrack, openProject, openEnquiry } =
@@ -117,7 +118,10 @@ export function HomeClientSections() {
         </ScrollReveal>
       </section>
 
-      {/* SECTION 3: ORIGINAL MUSIC & RECOGNITION / Songwriter of the Year */}
+      {/* SECTION 3: YOUTUBE CHANNEL */}
+      <YouTubeSection />
+
+      {/* SECTION 4: ORIGINAL MUSIC & RECOGNITION / Songwriter of the Year */}
       <section id="music" className="mx-auto max-w-6xl px-5 pb-20 pt-10 sm:px-8 sm:pb-24">
         <ScrollReveal>
           <div className="overflow-hidden rounded-2xl border border-[#d7ab6e]/25 bg-gradient-to-r from-[#14100c] via-[#120f0c] to-[#0e0c0a] shadow-[0_24px_60px_rgba(0,0,0,0.55)]">

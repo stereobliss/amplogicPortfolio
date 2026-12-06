@@ -61,7 +61,7 @@ export function ContactFooter({ subtitle }: ContactFooterProps) {
           </a>
 
           <a
-            href="https://instagram.com"
+            href="https://www.instagram.com/Amplogic_Audio"
             target="_blank"
             rel="noreferrer"
             className="studio-pill inline-flex min-h-10 items-center gap-2 rounded-full border border-[#d7ab6e]/35 bg-[#12100d]/90 px-4 py-2 text-xs font-medium text-[#e7dfd3] transition-all hover:border-[#ebc894] hover:text-[#ebc894]"
@@ -72,6 +72,19 @@ export function ContactFooter({ subtitle }: ContactFooterProps) {
               <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
             </svg>
             <span>Instagram</span>
+          </a>
+
+          <a
+            href="https://www.youtube.com/@Amplogic_Audio"
+            target="_blank"
+            rel="noreferrer"
+            className="studio-pill inline-flex min-h-10 items-center gap-2 rounded-full border border-[#d7ab6e]/35 bg-[#12100d]/90 px-4 py-2 text-xs font-medium text-[#e7dfd3] transition-all hover:border-[#ebc894] hover:text-[#ebc894]"
+          >
+            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-[#d7ab6e]" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <rect x="2" y="5" width="20" height="14" rx="4" />
+              <polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none" />
+            </svg>
+            <span>YouTube</span>
           </a>
 
           <button
@@ -96,7 +109,7 @@ export function ContactFooter({ subtitle }: ContactFooterProps) {
 
           <div className="flex items-center gap-4 text-[#b5a998]">
             <a
-              href="https://instagram.com"
+              href="https://www.instagram.com/Amplogic_Audio"
               target="_blank"
               rel="noreferrer"
               aria-label="Amplogic Audio on Instagram"
@@ -108,7 +121,7 @@ export function ContactFooter({ subtitle }: ContactFooterProps) {
               </svg>
             </a>
             <a
-              href="https://youtube.com"
+              href="https://www.youtube.com/@Amplogic_Audio"
               target="_blank"
               rel="noreferrer"
               aria-label="Amplogic Audio on YouTube"

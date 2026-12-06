@@ -24,6 +24,7 @@ export interface PortfolioItem {
   deliverables: string[];
   audioProfile: AudioProfile;
   featured?: boolean;
+  youtubeUrl?: string;
 }
 
 export interface PortfolioCategory {
@@ -101,6 +102,7 @@ export const FEATURED_CREDITS: PortfolioItem[] = [
     deliverables: ["Dialogue Edit", "5.1 & Stereo Mix", "OTT QC Mastering"],
     audioProfile: "noir-thriller",
     featured: true,
+    youtubeUrl: "https://www.youtube.com/@Amplogic_Audio",
   },
   {
     id: "ishq-kamina",
@@ -118,6 +120,7 @@ export const FEATURED_CREDITS: PortfolioItem[] = [
     deliverables: ["Voice Direction", "Binaural Soundscape", "Series Mastering"],
     audioProfile: "romantic-drama",
     featured: true,
+    youtubeUrl: "https://www.youtube.com/@Amplogic_Audio",
   },
   {
     id: "operation-cactus",
@@ -135,6 +138,7 @@ export const FEATURED_CREDITS: PortfolioItem[] = [
     deliverables: ["Tactical Foley", "Vocal Processing", "Dynamic Mastering"],
     audioProfile: "tactical-score",
     featured: true,
+    youtubeUrl: "https://www.youtube.com/@Amplogic_Audio",
   },
 ];
 
@@ -155,6 +159,7 @@ export const SONGWRITER_AWARD_TRACKS: PortfolioItem[] = [
     deliverables: ["Original Composition", "Acoustic Tracking", "Master Release"],
     audioProfile: "acoustic-soul",
     featured: true,
+    youtubeUrl: "https://www.youtube.com/@Amplogic_Audio",
   },
   {
     id: "i-start-again",
@@ -172,6 +177,7 @@ export const SONGWRITER_AWARD_TRACKS: PortfolioItem[] = [
     deliverables: ["Songwriting", "String Arrangement", "Stereo Mastering"],
     audioProfile: "acoustic-soul",
     featured: true,
+    youtubeUrl: "https://www.youtube.com/@Amplogic_Audio",
   },
 ];
 
@@ -297,6 +303,7 @@ export const PORTFOLIO_CATEGORIES: PortfolioCategory[] = [
           "Dusk-toned atmospheric folk piece anchored by warm upright piano felt hammers and brushed percussion.",
         deliverables: ["Composition", "Arrangement", "Mastering"],
         audioProfile: "acoustic-soul",
+        youtubeUrl: "https://www.youtube.com/@Amplogic_Audio",
       },
       {
         id: "better-tomorrow",
@@ -313,6 +320,41 @@ export const PORTFOLIO_CATEGORIES: PortfolioCategory[] = [
           "Uplifting sunrise ballad building from solo acoustic guitar into a warm wide-stereo orchestral crest.",
         deliverables: ["Songwriting", "Live Tracking", "Master Release"],
         audioProfile: "acoustic-soul",
+        youtubeUrl: "https://www.youtube.com/@Amplogic_Audio",
+      },
+      {
+        id: "pinnacle",
+        title: "Pinnacle",
+        subtitle: "Utilis Mood Ad",
+        categoryId: "songwriter-award",
+        categoryLabel: "Original Music",
+        role: "Songwriting & Commercial Production",
+        year: "2024",
+        duration: "3:30",
+        image: "/images/work-indie-dreams.svg",
+        accentColor: "#c89b5c",
+        description:
+          "Mood-driven commercial track built for Utilis, blending aspirational lyricism with cinematic production.",
+        deliverables: ["Songwriting", "Production", "Commercial Master"],
+        audioProfile: "commercial-anthem",
+        youtubeUrl: "https://www.youtube.com/@Amplogic_Audio",
+      },
+      {
+        id: "the-dance",
+        title: "The Dance",
+        subtitle: "YTPM Red Corner",
+        categoryId: "songwriter-award",
+        categoryLabel: "Original Music",
+        role: "Composition & Mix",
+        year: "2024",
+        duration: "3:52",
+        image: "/images/work-midnight-echoes.svg",
+        accentColor: "#b84b4b",
+        description:
+          "Rhythmically charged original composition created for the YTPM Red Corner project, blending groove and atmosphere.",
+        deliverables: ["Original Composition", "Arrangement", "Master"],
+        audioProfile: "indie-master",
+        youtubeUrl: "https://www.youtube.com/@Amplogic_Audio",
       },
     ],
   },
@@ -336,6 +378,7 @@ export const PORTFOLIO_CATEGORIES: PortfolioCategory[] = [
           "Kinetic automotive engine textures fused with an evocative orchestral-electronic brand swell.",
         deliverables: ["Custom Score", "Automotive Foley", "TV & Digital Mix"],
         audioProfile: "commercial-anthem",
+        youtubeUrl: "https://www.youtube.com/@Amplogic_Audio",
       },
       {
         id: "go-green",
@@ -352,6 +395,7 @@ export const PORTFOLIO_CATEGORIES: PortfolioCategory[] = [
           "Organic water-droplet foley percussion and sunlit acoustic motif highlighting sustainability.",
         deliverables: ["Foley Recording", "Vocal Mix", "Broadcast Loudness"],
         audioProfile: "corporate-clean",
+        youtubeUrl: "https://www.youtube.com/@Amplogic_Audio",
       },
       {
         id: "dream-bigger",
@@ -368,6 +412,7 @@ export const PORTFOLIO_CATEGORIES: PortfolioCategory[] = [
           "Wide-screen cinematic synth arpeggios and crisp voiceover presence tailored for flagship launch.",
         deliverables: ["Sonic Identity", "VO Recording", "Atmos Mix"],
         audioProfile: "commercial-anthem",
+        youtubeUrl: "https://www.youtube.com/@Amplogic_Audio",
       },
       {
         id: "together-stronger",
@@ -384,6 +429,41 @@ export const PORTFOLIO_CATEGORIES: PortfolioCategory[] = [
           "Warm piano-and-strings narrative bed supporting intimate family storytelling and reassuring narration.",
         deliverables: ["Original Score", "VO Direction", "Master Mix"],
         audioProfile: "romantic-drama",
+        youtubeUrl: "https://www.youtube.com/@Amplogic_Audio",
+      },
+      {
+        id: "uti-mutual-fund",
+        title: "UTI Mutual Fund Ad",
+        subtitle: "UTI Mutual Fund",
+        categoryId: "ad-films",
+        categoryLabel: "Commercial Film",
+        role: "Music Production & Mix",
+        year: "2024",
+        duration: "0:40",
+        image: "/images/work-finpro.svg",
+        accentColor: "#8ea8c3",
+        description:
+          "Trust-building financial narrative with clean orchestral underscore and authoritative voiceover direction for UTI Mutual Fund.",
+        deliverables: ["Original Score", "VO Direction", "Broadcast Mix"],
+        audioProfile: "corporate-clean",
+        youtubeUrl: "https://www.youtube.com/@Amplogic_Audio",
+      },
+      {
+        id: "dream-arts",
+        title: "Dream Arts",
+        subtitle: "Dream Arts",
+        categoryId: "ad-films",
+        categoryLabel: "Commercial Film",
+        role: "Jingle & Brand Sound",
+        year: "2024",
+        duration: "0:35",
+        image: "/images/work-techcorp.svg",
+        accentColor: "#a882dd",
+        description:
+          "Uplifting creative brand jingle with live acoustic instruments and bright vocal harmonics for Dream Arts.",
+        deliverables: ["Jingle Composition", "Live Recording", "Final Mix"],
+        audioProfile: "commercial-anthem",
+        youtubeUrl: "https://www.youtube.com/@Amplogic_Audio",
       },
     ],
   },
