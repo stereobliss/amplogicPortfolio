@@ -1,0 +1,312 @@
+@import "tailwindcss";
+
+:root {
+  --bg-obsidian: #0b0a09;
+  --bg-surface: #12100d;
+  --bg-surface-elevated: #181410;
+  --border-subtle: rgba(215, 171, 110, 0.16);
+  --border-gold: rgba(215, 171, 110, 0.42);
+  --gold: #d7ab6e;
+  --gold-bright: #ebc894;
+  --gold-deep: #9c723c;
+  --text-primary: #f5efe6;
+  --text-secondary: #b5a998;
+  --text-muted: #8a7f70;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-obsidian);
+    color: var(--text-primary);
+    color-scheme: dark;
+    scroll-behavior: auto;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background-color: var(--bg-obsidian);
+    color: var(--text-primary);
+    font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+    text-align: start;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif), Georgia, serif;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :where(a:any-link, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--gold-bright);
+    outline-offset: 3px;
+  }
+}
+
+/* Visually hidden utility keeping content accessible to screen readers */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+/* Scrollbar minimalism */
+.studio-track {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.studio-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* Carousel accessibility & snapping per modern-web-guidance */
+.carousel-track {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .carousel-track {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Native <dialog> modal rules per modern-web-guidance */
+dialog.studio-dialog {
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgba(215, 171, 110, 0.28);
+  border-radius: 1rem;
+  background-color: #13100d;
+  color: var(--text-primary);
+  max-inline-size: min(92dvw, 48rem);
+  inline-size: 100%;
+  max-block-size: 88dvh;
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+}
+
+dialog.studio-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.studio-dialog::backdrop {
+  background: rgba(6, 5, 4, 0.78);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.studio-dialog {
+    opacity: 0;
+    translate: 0 14px;
+    scale: 0.985;
+    transition:
+      opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      translate 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      scale 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      display 0.28s,
+      overlay 0.28s;
+    transition-behavior: allow-discrete;
+  }
+
+  dialog.studio-dialog[open] {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+
+  @starting-style {
+    dialog.studio-dialog[open] {
+      opacity: 0;
+      translate: 0 14px;
+      scale: 0.985;
+    }
+  }
+
+  dialog.studio-dialog::backdrop {
+    opacity: 0;
+    transition:
+      opacity 0.24s ease-out,
+      display 0.24s,
+      overlay 0.24s;
+    transition-behavior: allow-discrete;
+  }
+
+  dialog.studio-dialog[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    dialog.studio-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
+/* Popover menu transitions per modern-web-guidance */
+[popover].mobile-nav-popover {
+  position: fixed;
+  inset: auto;
+  inset-block-start: 4.75rem;
+  inset-inline-end: 1rem;
+  inline-size: min(84dvw, 20rem);
+  max-block-size: calc(100dvh - 6rem);
+  overflow: auto;
+  background: rgba(17, 14, 11, 0.96);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(215, 171, 110, 0.28);
+  border-radius: 1rem;
+  padding: 1rem;
+  color: var(--text-primary);
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.72);
+}
+
+[popover].mobile-nav-popover:is(:popover-open, .\:popover-open) {
+  display: block;
+}
+
+@supports not selector(:popover-open) {
+  [popover]:not(.\:popover-open) {
+    display: none;
+  }
+}
+
+/* Editorial Reveal Motion (defaults to visible; animates only under no-preference) */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes heroFadeUp {
+    from {
+      opacity: 0;
+      translate: 0 18px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  @keyframes waveDrift {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    50% {
+      transform: translateX(-18px);
+    }
+  }
+
+  @keyframes eqPulse {
+    0%,
+    100% {
+      transform: scaleY(0.35);
+    }
+    50% {
+      transform: scaleY(1);
+    }
+  }
+
+  @keyframes subtleGlow {
+    0%,
+    100% {
+      opacity: 0.72;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  .hero-reveal-1 {
+    animation: heroFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .hero-reveal-2 {
+    animation: heroFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+  }
+  .hero-reveal-3 {
+    animation: heroFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+  }
+  .hero-reveal-4 {
+    animation: heroFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+  }
+
+  .wave-drift {
+    animation: waveDrift 14s ease-in-out infinite;
+  }
+
+  .eq-bar {
+    transform-origin: bottom;
+    animation: eqPulse 0.9s ease-in-out infinite;
+  }
+
+  .ambient-mic-glow {
+    animation: subtleGlow 6s ease-in-out infinite;
+  }
+
+  /* Native CSS Scroll-Driven Reveal when supported */
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes scrollRevealEntry {
+      from {
+        opacity: 0;
+        translate: 0 22px;
+      }
+      to {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+
+    .scroll-reveal {
+      animation: scrollRevealEntry linear both;
+      animation-timeline: view();
+      animation-range: entry 8% entry 36%;
+    }
+  }
+
+  /* Fallback reveal state controlled via IntersectionObserver on unsupported browsers */
+  .scroll-reveal-fallback {
+    opacity: 0;
+    translate: 0 20px;
+    transition:
+      opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+      translate 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .scroll-reveal-fallback[data-visible="true"] {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* High contrast mode support */
+@media (forced-colors: active) {
+  .studio-card,
+  .studio-pill {
+    border: 1px solid ButtonText;
+  }
+}

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <radialGradient id="g3" cx="55%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#875724" stop-opacity="0.72"/>
+      <stop offset="50%" stop-color="#2b190b" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#0c0907" stop-opacity="1"/>
+    </radialGradient>
+    <radialGradient id="guitarWood" cx="45%" cy="45%" r="58%">
+      <stop offset="0%" stop-color="#d7893e"/>
+      <stop offset="55%" stop-color="#6b3413"/>
+      <stop offset="100%" stop-color="#1f0e06"/>
+    </radialGradient>
+    <linearGradient id="edgeFade" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0b0a09" stop-opacity="0.15"/>
+      <stop offset="75%" stop-color="#0b0a09" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#0b0a09" stop-opacity="1"/>
+    </linearGradient>
+    <filter id="warmBlur"><feGaussianBlur stdDeviation="20"/></filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#g3)"/>
+  <circle cx="560" cy="180" r="110" fill="#f5c06f" opacity="0.24" filter="url(#warmBlur)"/>
+  <!-- Acoustic Guitar Body -->
+  <g transform="translate(150, 90) rotate(-14 220 260)">
+    <!-- Neck -->
+    <rect x="200" y="-120" width="42" height="310" fill="#23130b" stroke="#6d4726" stroke-width="2"/>
+    <!-- Body upper & lower bouts -->
+    <path d="M 221 150 C 130 150, 105 225, 138 282 C 152 308, 128 338, 106 376 C 74 434, 118 525, 221 525 C 324 525, 368 434, 336 376 C 314 338, 290 308, 304 282 C 337 225, 312 150, 221 150 Z" fill="url(#guitarWood)" stroke="#e4b370" stroke-width="3"/>
+    <!-- Soundhole -->
+    <circle cx="221" cy="278" r="52" fill="#130905" stroke="#c89252" stroke-width="4"/>
+    <circle cx="221" cy="278" r="62" fill="none" stroke="#a6743d" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <!-- Bridge -->
+    <rect x="166" y="395" width="110" height="22" rx="4" fill="#180c06" stroke="#7c522c" stroke-width="1.5"/>
+    <!-- 6 Strings -->
+    <g stroke="#f1d39f" stroke-width="1.2" opacity="0.72">
+      <line x1="208" y1="-120" x2="196" y2="404"/>
+      <line x1="213" y1="-120" x2="206" y2="404"/>
+      <line x1="218" y1="-120" x2="216" y2="404"/>
+      <line x1="224" y1="-120" x2="226" y2="404"/>
+      <line x1="229" y1="-120" x2="236" y2="404"/>
+      <line x1="234" y1="-120" x2="246" y2="404"/>
+    </g>
+  </g>
+  <rect width="800" height="600" fill="url(#edgeFade)"/>
+</svg>

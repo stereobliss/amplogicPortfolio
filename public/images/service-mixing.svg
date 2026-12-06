@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <radialGradient id="g1" cx="55%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#5c3f21" stop-opacity="0.72"/>
+      <stop offset="55%" stop-color="#1e150e" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#0d0b09" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="fader" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2c2117"/>
+      <stop offset="50%" stop-color="#d7ab6e"/>
+      <stop offset="100%" stop-color="#1a130d"/>
+    </linearGradient>
+    <linearGradient id="scrim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0b0a09" stop-opacity="0.35"/>
+      <stop offset="50%" stop-color="#0b0a09" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#0b0a09" stop-opacity="0.9"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#g1)"/>
+  <g transform="translate(80, 75) skewX(-22)" opacity="0.88">
+    <rect x="0" y="0" width="680" height="360" rx="8" fill="#120e0b" stroke="#3a2b1d" stroke-width="2"/>
+    <g stroke="#292017" stroke-width="3">
+      <line x1="70" y1="30" x2="70" y2="330"/>
+      <line x1="140" y1="30" x2="140" y2="330"/>
+      <line x1="210" y1="30" x2="210" y2="330"/>
+      <line x1="280" y1="30" x2="280" y2="330"/>
+      <line x1="350" y1="30" x2="350" y2="330"/>
+      <line x1="420" y1="30" x2="420" y2="330"/>
+      <line x1="490" y1="30" x2="490" y2="330"/>
+      <line x1="560" y1="30" x2="560" y2="330"/>
+    </g>
+    <g fill="url(#fader)">
+      <rect x="56" y="130" width="28" height="44" rx="4"/>
+      <rect x="126" y="195" width="28" height="44" rx="4"/>
+      <rect x="196" y="95" width="28" height="44" rx="4"/>
+      <rect x="266" y="160" width="28" height="44" rx="4"/>
+      <rect x="336" y="110" width="28" height="44" rx="4"/>
+      <rect x="406" y="210" width="28" height="44" rx="4"/>
+      <rect x="476" y="140" width="28" height="44" rx="4"/>
+      <rect x="546" y="175" width="28" height="44" rx="4"/>
+    </g>
+    <g fill="#f0b964" opacity="0.65">
+      <circle cx="105" cy="60" r="6"/>
+      <circle cx="175" cy="60" r="6"/>
+      <circle cx="245" cy="60" r="6"/>
+      <circle cx="315" cy="60" r="6"/>
+      <circle cx="385" cy="60" r="6"/>
+      <circle cx="455" cy="60" r="6"/>
+      <circle cx="525" cy="60" r="6"/>
+    </g>
+  </g>
+  <rect width="800" height="450" fill="url(#scrim)"/>
+</svg>

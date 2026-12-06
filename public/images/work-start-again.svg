@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <radialGradient id="bg" cx="62%" cy="38%" r="72%">
+      <stop offset="0%" stop-color="#754b22" stop-opacity="0.88"/>
+      <stop offset="52%" stop-color="#28180c" stop-opacity="0.94"/>
+      <stop offset="100%" stop-color="#0c0907" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="scrim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0b0a09" stop-opacity="0.1"/>
+      <stop offset="55%" stop-color="#0b0a09" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#0b0a09" stop-opacity="0.94"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0b0a09" stop-opacity="0.72"/>
+      <stop offset="50%" stop-color="#0b0a09" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#0b0a09" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  
+        <g transform="translate(360, -20) rotate(24)">
+          <rect x="40" y="0" width="56" height="440" fill="#1c1109" stroke="#e2b06b" stroke-opacity="0.45" stroke-width="2"/>
+          <circle cx="68" cy="340" r="68" fill="#120b06" stroke="#e2b06b" stroke-opacity="0.6" stroke-width="3"/>
+          <line x1="52" y1="0" x2="52" y2="420" stroke="#e2b06b" stroke-opacity="0.55" stroke-width="1.5"/>
+          <line x1="63" y1="0" x2="63" y2="420" stroke="#e2b06b" stroke-opacity="0.55" stroke-width="1.5"/>
+          <line x1="74" y1="0" x2="74" y2="420" stroke="#e2b06b" stroke-opacity="0.55" stroke-width="1.5"/>
+          <line x1="85" y1="0" x2="85" y2="420" stroke="#e2b06b" stroke-opacity="0.55" stroke-width="1.5"/>
+        </g>
+  <rect width="800" height="450" fill="url(#side)"/>
+  <rect width="800" height="450" fill="url(#scrim)"/>
+</svg>

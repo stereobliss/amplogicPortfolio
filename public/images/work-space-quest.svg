@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <radialGradient id="bg" cx="62%" cy="38%" r="72%">
+      <stop offset="0%" stop-color="#27476c" stop-opacity="0.88"/>
+      <stop offset="52%" stop-color="#101c2d" stop-opacity="0.94"/>
+      <stop offset="100%" stop-color="#070b12" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="scrim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0b0a09" stop-opacity="0.1"/>
+      <stop offset="55%" stop-color="#0b0a09" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#0b0a09" stop-opacity="0.94"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0b0a09" stop-opacity="0.72"/>
+      <stop offset="50%" stop-color="#0b0a09" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#0b0a09" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  
+        <circle cx="520" cy="185" r="78" fill="#13253a" stroke="#8ec5f7" stroke-opacity="0.6" stroke-width="2"/>
+        <ellipse cx="520" cy="185" rx="165" ry="38" transform="rotate(-18 520 185)" fill="none" stroke="#8ec5f7" stroke-opacity="0.48" stroke-width="2.5"/>
+        <circle cx="220" cy="95" r="2.5" fill="#8ec5f7" opacity="0.8"/>
+        <circle cx="310" cy="145" r="2" fill="#8ec5f7" opacity="0.6"/>
+        <circle cx="690" cy="110" r="3" fill="#8ec5f7" opacity="0.7"/>
+  <rect width="800" height="450" fill="url(#side)"/>
+  <rect width="800" height="450" fill="url(#scrim)"/>
+</svg>

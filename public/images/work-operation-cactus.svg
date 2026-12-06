@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <radialGradient id="bg" cx="62%" cy="38%" r="72%">
+      <stop offset="0%" stop-color="#6a6452" stop-opacity="0.88"/>
+      <stop offset="52%" stop-color="#2c2b23" stop-opacity="0.94"/>
+      <stop offset="100%" stop-color="#11110e" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="scrim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0b0a09" stop-opacity="0.1"/>
+      <stop offset="55%" stop-color="#0b0a09" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#0b0a09" stop-opacity="0.94"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0b0a09" stop-opacity="0.72"/>
+      <stop offset="50%" stop-color="#0b0a09" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#0b0a09" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  
+        <path d="M 0 340 Q 190 270 390 320 T 800 290 L 800 450 L 0 450 Z" fill="#171713" opacity="0.82"/>
+        <g transform="translate(520, 105)" fill="#181814">
+          <line x1="-85" y1="8" x2="85" y2="8" stroke="#181814" stroke-width="5"/>
+          <ellipse cx="0" cy="28" rx="46" ry="20"/>
+          <rect x="38" y="22" width="66" height="8" rx="3"/>
+          <line x1="-22" y1="54" x2="22" y2="54" stroke="#181814" stroke-width="4"/>
+        </g>
+  <rect width="800" height="450" fill="url(#side)"/>
+  <rect width="800" height="450" fill="url(#scrim)"/>
+</svg>
