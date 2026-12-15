@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 :root {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, Helvetica, Arial, sans-serif;
   --page-backdrop: #a7a7a7;
   --sheet-top: #ececec;
   --sheet-mid: #dcdcdc;
