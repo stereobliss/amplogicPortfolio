@@ -10,6 +10,6 @@ export const metadata: Metadata = {
   },
 };
 
-export default function AdminPage() {
+export default function AwesomeAdminPage() {
   return <AdminDashboardClient />;
 }

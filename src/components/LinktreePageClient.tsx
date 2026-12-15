@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect } from "react";
-import Link from "next/link";
 import {
   Camera,
   ExternalLink,
@@ -300,18 +299,9 @@ export function LinktreePageClient({ initialData }: LinktreePageClientProps) {
               </a>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-[#4a4a4a]">
-              <span>
-                © {new Date().getFullYear()} {profile.name}. All rights reserved.
-              </span>
-              <span aria-hidden="true">·</span>
-              <Link
-                href="/admin"
-                className="underline decoration-black/25 underline-offset-2 transition-colors hover:text-[#111111]"
-              >
-                Studio Admin
-              </Link>
-            </div>
+            <p className="mt-4 text-xs font-medium text-[#4a4a4a]">
+              © {new Date().getFullYear()} {profile.name}. All rights reserved.
+            </p>
           </footer>
         </main>
       </div>
