@@ -2,16 +2,17 @@
 
 import React, { useEffect, useId, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, MapPin, X } from "lucide-react";
-import { STUDIO_TOUR_SPACES } from "@/data/portfolio";
 import { useStudio } from "./StudioProvider";
 
 export function StudioTourDialog() {
-  const { tourOpen, closeStudioTour, openEnquiry } = useStudio();
+  const { tourSpaces, tourOpen, closeStudioTour, openEnquiry } = useStudio();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const activeRoom = STUDIO_TOUR_SPACES[activeIndex];
+  const safeIndex =
+    tourSpaces.length > 0 ? Math.min(activeIndex, tourSpaces.length - 1) : 0;
+  const activeRoom = tourSpaces[safeIndex];
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -55,16 +56,20 @@ export function StudioTourDialog() {
   }, [closeStudioTour]);
 
   const goPrev = () => {
+    if (tourSpaces.length === 0) return;
     setActiveIndex((prev) =>
-      prev === 0 ? STUDIO_TOUR_SPACES.length - 1 : prev - 1
+      prev === 0 ? tourSpaces.length - 1 : prev - 1
     );
   };
 
   const goNext = () => {
+    if (tourSpaces.length === 0) return;
     setActiveIndex((prev) =>
-      prev === STUDIO_TOUR_SPACES.length - 1 ? 0 : prev + 1
+      prev === tourSpaces.length - 1 ? 0 : prev + 1
     );
   };
+
+  if (!activeRoom) return null;
 
   return (
     <dialog
@@ -117,7 +122,7 @@ export function StudioTourDialog() {
 
             {/* Room Counter Badge */}
             <span className="absolute left-3.5 top-3.5 rounded-full bg-black/65 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
-              {activeIndex + 1} / {STUDIO_TOUR_SPACES.length}
+              {safeIndex + 1} / {tourSpaces.length}
             </span>
 
             {/* Navigation Arrows */}
@@ -165,8 +170,8 @@ export function StudioTourDialog() {
 
           {/* Thumbnail Selector Strip */}
           <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-            {STUDIO_TOUR_SPACES.map((room, idx) => {
-              const selected = idx === activeIndex;
+            {tourSpaces.map((room, idx) => {
+              const selected = idx === safeIndex;
               return (
                 <button
                   key={room.id}

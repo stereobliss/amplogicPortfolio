@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
+import Link from "next/link";
 import {
   Camera,
   Mail,
@@ -10,10 +11,14 @@ import {
   Play,
   Share,
 } from "lucide-react";
-import { PORTFOLIO_CATEGORIES, STUDIO_PROFILE } from "@/data/portfolio";
+import type { StudioData } from "@/lib/studioDb";
 import { useStudio } from "./StudioProvider";
 
-export function LinktreePageClient() {
+interface LinktreePageClientProps {
+  initialData: StudioData;
+}
+
+export function LinktreePageClient({ initialData }: LinktreePageClientProps) {
   const {
     activeTrack,
     isPlaying,
@@ -21,16 +26,23 @@ export function LinktreePageClient() {
     openProject,
     openStudioTour,
     openEnquiry,
+    setTourSpaces,
     showToast,
   } = useStudio();
+
+  const { profile, categories, tourSpaces } = initialData;
+
+  useEffect(() => {
+    setTourSpaces(tourSpaces);
+  }, [setTourSpaces, tourSpaces]);
 
   const handleSharePage = async () => {
     const url = typeof window !== "undefined" ? window.location.href : "";
     try {
       if (navigator.share) {
         await navigator.share({
-          title: "Amplogic Audio (@Amplogic_Audio)",
-          text: STUDIO_PROFILE.bio,
+          title: `${profile.name} (${profile.handle})`,
+          text: profile.bio,
           url,
         });
         return;
@@ -58,7 +70,6 @@ export function LinktreePageClient() {
             aria-label="Open Amplogic Studio Tour"
             className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white text-[#111111] shadow-[0_2px_8px_rgba(0,0,0,0.08)] transition-transform duration-200 hover:scale-105"
           >
-            {/* Linktree-style crisp asterisk emblem */}
             <svg
               viewBox="0 0 24 24"
               className="h-5 w-5"
@@ -89,19 +100,19 @@ export function LinktreePageClient() {
           <section className="lt-fade-2 flex flex-col items-center text-center">
             <div className="h-24 w-24 overflow-hidden rounded-full border-2 border-white/80 bg-[#17130f] shadow-[0_6px_18px_rgba(0,0,0,0.16)]">
               <img
-                src={STUDIO_PROFILE.avatar}
-                alt="Amplogic Audio control room"
+                src={profile.avatar}
+                alt={`${profile.name} studio`}
                 fetchPriority="high"
                 className="h-full w-full object-cover"
               />
             </div>
 
             <h1 className="mt-4 text-[1.25rem] font-bold tracking-[-0.015em] text-[#111111] sm:text-[1.35rem]">
-              {STUDIO_PROFILE.handle}
+              {profile.handle}
             </h1>
 
             <p className="mt-1.5 max-w-[34ch] text-[0.875rem] font-medium leading-[1.45] text-[#262626]">
-              {STUDIO_PROFILE.bio}
+              {profile.bio}
             </p>
 
             {/* Primary Studio Tour + Contact CTA Row */}
@@ -128,7 +139,7 @@ export function LinktreePageClient() {
 
           {/* Single-Page Linktree Sections */}
           <div className="lt-fade-3 mt-8 space-y-8">
-            {PORTFOLIO_CATEGORIES.map((category) => (
+            {categories.map((category) => (
               <section key={category.id} aria-labelledby={`cat-${category.id}`}>
                 <h2
                   id={`cat-${category.id}`}
@@ -143,7 +154,7 @@ export function LinktreePageClient() {
                     const isCurrentPlaying = isCurrent && isPlaying;
 
                     return (
-                      <li key={item.id}>
+                      <li key={item.id} id={item.id}>
                         <div className="linktree-card relative flex min-h-[64px] items-center gap-3 rounded-[12px] px-2.5 py-2">
                           {/* Left Thumbnail + Play indicator */}
                           <button
@@ -291,9 +302,16 @@ export function LinktreePageClient() {
               </a>
             </div>
 
-            <p className="mt-4 text-xs font-medium text-[#4a4a4a]">
-              © {new Date().getFullYear()} Amplogic Audio. All rights reserved.
-            </p>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-[#4a4a4a]">
+              <span>© {new Date().getFullYear()} {profile.name}. All rights reserved.</span>
+              <span aria-hidden="true">·</span>
+              <Link
+                href="/admin"
+                className="underline decoration-black/25 underline-offset-2 transition-colors hover:text-[#111111]"
+              >
+                Studio Admin
+              </Link>
+            </div>
           </footer>
         </main>
       </div>

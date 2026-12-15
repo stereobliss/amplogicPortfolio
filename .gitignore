@@ -10,8 +10,9 @@
 # Production
 /build
 
-# Localhost runtime data (optional user enquiries)
+# Localhost runtime data (optional fallback storage)
 /data/enquiries.json
+/data/studio-db.json
 
 # Vercel
 .vercel

@@ -7,7 +7,12 @@ import React, {
   useEffect,
   useState,
 } from "react";
-import type { EnquiryRecord, PortfolioItem } from "@/data/portfolio";
+import {
+  STUDIO_TOUR_SPACES,
+  type EnquiryRecord,
+  type PortfolioItem,
+  type StudioTourRoom,
+} from "@/data/portfolio";
 import { studioAudio } from "@/lib/audioEngine";
 import {
   getLocalEnquiries,
@@ -31,6 +36,8 @@ interface StudioContextValue {
   selectedProject: PortfolioItem | null;
   openProject: (item: PortfolioItem) => void;
   closeProject: () => void;
+  tourSpaces: StudioTourRoom[];
+  setTourSpaces: (spaces: StudioTourRoom[]) => void;
   tourOpen: boolean;
   openStudioTour: () => void;
   closeStudioTour: () => void;
@@ -55,6 +62,9 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   const [selectedProject, setSelectedProject] = useState<PortfolioItem | null>(
     null
   );
+  const [tourSpaces, setTourSpaces] = useState<StudioTourRoom[]>(
+    STUDIO_TOUR_SPACES
+  );
   const [tourOpen, setTourOpen] = useState(false);
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [enquiryPresetService, setEnquiryPresetService] =
@@ -66,17 +76,6 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     setSavedIds(getSavedCreditIds());
     setRecentIds(getRecentPlayedIds());
     setEnquiries(getLocalEnquiries());
-
-    fetch("/api/enquiries")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { enquiries?: EnquiryRecord[] } | null) => {
-        if (data?.enquiries && data.enquiries.length > 0) {
-          setEnquiries(data.enquiries);
-        }
-      })
-      .catch(() => {
-        // Keep localStorage enquiries if API unavailable
-      });
 
     return () => {
       studioAudio.stop();
@@ -184,6 +183,8 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         selectedProject,
         openProject,
         closeProject,
+        tourSpaces,
+        setTourSpaces,
         tourOpen,
         openStudioTour,
         closeStudioTour,

@@ -1,6 +1,10 @@
 import React from "react";
 import { LinktreePageClient } from "@/components/LinktreePageClient";
+import { getStudioData } from "@/lib/studioDb";
 
-export default function HomePage() {
-  return <LinktreePageClient />;
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const { data } = await getStudioData();
+  return <LinktreePageClient initialData={data} />;
 }

@@ -1,35 +1,23 @@
 import { NextResponse } from "next/server";
-import { promises as fs } from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import type { EnquiryRecord } from "@/data/portfolio";
+import { isAdminAuthenticated } from "@/lib/adminAuth";
+import {
+  createEnquiryInDb,
+  deleteEnquiryInDb,
+  listEnquiriesFromDb,
+  updateEnquiryStatusInDb,
+} from "@/lib/studioDb";
 
-function getEnquiriesFilePath(): string {
-  // Vercel serverless filesystem is read-only outside os.tmpdir()
-  if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
-    return path.join(os.tmpdir(), "amplogic-enquiries.json");
-  }
-  return path.join(process.cwd(), "data", "enquiries.json");
-}
-
-async function readEnquiries(): Promise<EnquiryRecord[]> {
-  try {
-    const raw = await fs.readFile(getEnquiriesFilePath(), "utf-8");
-    return JSON.parse(raw) as EnquiryRecord[];
-  } catch {
-    return [];
-  }
-}
-
-async function writeEnquiries(records: EnquiryRecord[]): Promise<void> {
-  const filePath = getEnquiriesFilePath();
-  await fs.mkdir(path.dirname(filePath), { recursive: true });
-  await fs.writeFile(filePath, JSON.stringify(records, null, 2), "utf-8");
-}
+export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const enquiries = await readEnquiries();
-  return NextResponse.json({ enquiries });
+  // Only expose full inbox to authenticated studio admins
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ enquiries: [] });
+  }
+
+  const result = await listEnquiriesFromDb();
+  return NextResponse.json(result);
 }
 
 export async function POST(request: Request) {
@@ -66,21 +54,62 @@ export async function POST(request: Request) {
       status: "new",
     };
 
-    let total = 1;
-    try {
-      const existing = await readEnquiries();
-      const next = [record, ...existing].slice(0, 100);
-      await writeEnquiries(next);
-      total = next.length;
-    } catch {
-      // Never fail the request if ephemeral storage cannot write; client also persists locally
-    }
-
-    return NextResponse.json({ enquiry: record, total }, { status: 201 });
+    const saved = await createEnquiryInDb(record);
+    return NextResponse.json(
+      { enquiry: saved.enquiry, storageMode: saved.storageMode },
+      { status: 201 }
+    );
   } catch {
     return NextResponse.json(
       { error: "Invalid request payload." },
       { status: 400 }
     );
+  }
+}
+
+export async function PATCH(request: Request) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const body = (await request.json()) as {
+      id?: string;
+      status?: "new" | "reviewed";
+    };
+    if (!body.id || (body.status !== "new" && body.status !== "reviewed")) {
+      return NextResponse.json(
+        { error: "Valid enquiry id and status are required." },
+        { status: 400 }
+      );
+    }
+    const ok = await updateEnquiryStatusInDb(body.id, body.status);
+    if (!ok) {
+      return NextResponse.json({ error: "Enquiry not found." }, { status: 404 });
+    }
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json({ error: "Invalid payload." }, { status: 400 });
+  }
+}
+
+export async function DELETE(request: Request) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get("id")?.trim();
+    if (!id) {
+      return NextResponse.json({ error: "Enquiry id required." }, { status: 400 });
+    }
+    const ok = await deleteEnquiryInDb(id);
+    if (!ok) {
+      return NextResponse.json({ error: "Enquiry not found." }, { status: 404 });
+    }
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json({ error: "Failed to delete enquiry." }, { status: 500 });
   }
 }
