@@ -17,6 +17,7 @@ export function ProjectDialog() {
   const {
     selectedProject,
     closeProject,
+    openMediaEmbed,
     activeTrack,
     isPlaying,
     playTrack,
@@ -169,11 +170,26 @@ export function ProjectDialog() {
             <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-black/10 pt-4">
               <div className="flex flex-wrap items-center gap-2">
                 {selectedProject.externalUrl && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const item = selectedProject;
+                      closeProject();
+                      openMediaEmbed(item);
+                    }}
+                    className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full bg-[#111111] px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+                  >
+                    <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Play Here</span>
+                  </button>
+                )}
+
+                {selectedProject.externalUrl && (
                   <a
                     href={selectedProject.externalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#111111] px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-full border border-black/15 bg-white px-4 py-2 text-xs font-semibold text-[#111111] transition-colors hover:bg-[#f5f5f5]"
                   >
                     <span>{openLinkLabel}</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

@@ -36,6 +36,9 @@ interface StudioContextValue {
   selectedProject: PortfolioItem | null;
   openProject: (item: PortfolioItem) => void;
   closeProject: () => void;
+  mediaEmbedItem: PortfolioItem | null;
+  openMediaEmbed: (item: PortfolioItem) => void;
+  closeMediaEmbed: () => void;
   tourSpaces: StudioTourRoom[];
   setTourSpaces: (spaces: StudioTourRoom[]) => void;
   tourOpen: boolean;
@@ -60,6 +63,9 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
   const [selectedProject, setSelectedProject] = useState<PortfolioItem | null>(
+    null
+  );
+  const [mediaEmbedItem, setMediaEmbedItem] = useState<PortfolioItem | null>(
     null
   );
   const [tourSpaces, setTourSpaces] = useState<StudioTourRoom[]>(
@@ -146,6 +152,19 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     setSelectedProject(null);
   }, []);
 
+  const openMediaEmbed = useCallback((item: PortfolioItem) => {
+    // Stop synth preview if opening an external media embed
+    if (item.externalUrl) {
+      studioAudio.stop();
+      setIsPlaying(false);
+    }
+    setMediaEmbedItem(item);
+  }, []);
+
+  const closeMediaEmbed = useCallback(() => {
+    setMediaEmbedItem(null);
+  }, []);
+
   const openStudioTour = useCallback(() => {
     setTourOpen(true);
   }, []);
@@ -183,6 +202,9 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         selectedProject,
         openProject,
         closeProject,
+        mediaEmbedItem,
+        openMediaEmbed,
+        closeMediaEmbed,
         tourSpaces,
         setTourSpaces,
         tourOpen,

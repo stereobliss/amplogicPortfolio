@@ -114,46 +114,77 @@ dialog.lt-dialog {
   box-shadow: 0 28px 80px rgba(0, 0, 0, 0.28);
 }
 
-dialog.lt-dialog:modal {
+/* Bottom-sheet ("down cover") on mobile, centered popup on desktop */
+dialog.lt-sheet-dialog {
+  margin-inline: auto;
+  margin-block: auto 0;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 1.35rem 1.35rem 0 0;
+  background-color: #ffffff;
+  color: #111111;
+  max-inline-size: min(100dvw, 44rem);
+  inline-size: 100%;
+  max-block-size: 92dvh;
+  box-shadow: 0 -18px 60px rgba(0, 0, 0, 0.25);
+}
+
+@media (min-width: 640px) {
+  dialog.lt-sheet-dialog {
+    margin-block: auto;
+    border-radius: 1.25rem;
+    max-inline-size: min(92dvw, 44rem);
+    max-block-size: 88dvh;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.28);
+  }
+}
+
+dialog.lt-dialog:modal,
+dialog.lt-sheet-dialog:modal {
   overscroll-behavior: contain;
 }
 
-dialog.lt-dialog::backdrop {
-  background: rgba(17, 17, 17, 0.55);
+dialog.lt-dialog::backdrop,
+dialog.lt-sheet-dialog::backdrop {
+  background: rgba(17, 17, 17, 0.58);
   backdrop-filter: blur(6px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  dialog.lt-dialog {
+  dialog.lt-dialog,
+  dialog.lt-sheet-dialog {
     opacity: 0;
-    translate: 0 14px;
+    translate: 0 28px;
     scale: 0.985;
     transition:
       opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-      translate 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-      scale 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-      display 0.25s,
-      overlay 0.25s;
+      translate 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      scale 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      display 0.28s,
+      overlay 0.28s;
     transition-behavior: allow-discrete;
   }
 
-  dialog.lt-dialog[open] {
+  dialog.lt-dialog[open],
+  dialog.lt-sheet-dialog[open] {
     opacity: 1;
     translate: 0 0;
     scale: 1;
   }
 
   @starting-style {
-    dialog.lt-dialog[open] {
+    dialog.lt-dialog[open],
+    dialog.lt-sheet-dialog[open] {
       opacity: 0;
-      translate: 0 14px;
+      translate: 0 28px;
       scale: 0.985;
     }
   }
 
-  dialog.lt-dialog::backdrop {
+  dialog.lt-dialog::backdrop,
+  dialog.lt-sheet-dialog::backdrop {
     opacity: 0;
     transition:
       opacity 0.22s ease-out,
@@ -162,12 +193,14 @@ dialog.lt-dialog::backdrop {
     transition-behavior: allow-discrete;
   }
 
-  dialog.lt-dialog[open]::backdrop {
+  dialog.lt-dialog[open]::backdrop,
+  dialog.lt-sheet-dialog[open]::backdrop {
     opacity: 1;
   }
 
   @starting-style {
-    dialog.lt-dialog[open]::backdrop {
+    dialog.lt-dialog[open]::backdrop,
+    dialog.lt-sheet-dialog[open]::backdrop {
       opacity: 0;
     }
   }

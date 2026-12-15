@@ -3,6 +3,7 @@ import "./globals.css";
 import { StudioProvider } from "@/components/StudioProvider";
 import { NowPlayingBar } from "@/components/NowPlayingBar";
 import { EnquiryDialog } from "@/components/EnquiryDialog";
+import { MediaEmbedDialog } from "@/components/MediaEmbedDialog";
 import { ProjectDialog } from "@/components/ProjectDialog";
 import { StudioTourDialog } from "@/components/StudioTourDialog";
 
@@ -80,6 +81,7 @@ export default function RootLayout({
           {children}
           <NowPlayingBar />
           <StudioTourDialog />
+          <MediaEmbedDialog />
           <ProjectDialog />
           <EnquiryDialog />
         </StudioProvider>

@@ -25,6 +25,7 @@ export function LinktreePageClient({ initialData }: LinktreePageClientProps) {
     isPlaying,
     playTrack,
     openProject,
+    openMediaEmbed,
     openStudioTour,
     openEnquiry,
     setTourSpaces,
@@ -157,11 +158,19 @@ export function LinktreePageClient({ initialData }: LinktreePageClientProps) {
                     return (
                       <li key={item.id} id={item.id}>
                         <div className="linktree-card relative flex min-h-[64px] items-center gap-3 rounded-[12px] px-2.5 py-2">
-                          {/* Left Thumbnail + Play indicator */}
+                          {/* Left Thumbnail: opens in-page popup for external media or plays quick preview */}
                           <button
                             type="button"
-                            onClick={() => playTrack(item)}
-                            aria-label={`${isCurrentPlaying ? "Pause" : "Play"} preview for ${item.title}`}
+                            onClick={() =>
+                              item.externalUrl
+                                ? openMediaEmbed(item)
+                                : playTrack(item)
+                            }
+                            aria-label={
+                              item.externalUrl
+                                ? `Play ${item.title} in player popup`
+                                : `${isCurrentPlaying ? "Pause" : "Play"} preview for ${item.title}`
+                            }
                             className="group/thumb relative h-12 w-12 shrink-0 cursor-pointer overflow-hidden rounded-[8px] bg-[#1a1a1a] shadow-[0_1px_3px_rgba(0,0,0,0.12)]"
                           >
                             <img
@@ -187,49 +196,19 @@ export function LinktreePageClient({ initialData }: LinktreePageClientProps) {
                             </span>
                           </button>
 
-                          {/* Center Title: Opens direct YouTube/Spotify/Drive link if present, else plays preview */}
-                          {item.externalUrl ? (
-                            <a
-                              href={item.externalUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="flex min-w-0 flex-1 flex-col items-center justify-center px-1 text-center"
-                            >
-                              <span className="line-clamp-2 text-[0.875rem] font-medium leading-[1.35] text-[#111111]">
-                                {item.title}
-                              </span>
+                          {/* Center Title: Opens in-page popup / bottom-sheet player */}
+                          <button
+                            type="button"
+                            onClick={() => openMediaEmbed(item)}
+                            className="flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-center px-1 text-center"
+                          >
+                            <span className="line-clamp-2 text-[0.875rem] font-medium leading-[1.35] text-[#111111]">
+                              {item.title}
+                            </span>
 
-                              {item.platformNote && (
-                                <span className="mt-1 inline-flex items-center gap-1.5 text-[0.72rem] font-medium text-[#555555]">
-                                  {item.sourcePlatform === "youtube" ? (
-                                    <svg
-                                      viewBox="0 0 24 24"
-                                      className="h-3.5 w-3.5 text-[#555555]"
-                                      fill="currentColor"
-                                      aria-hidden="true"
-                                    >
-                                      <rect x="2" y="5" width="20" height="14" rx="4" />
-                                      <polygon points="10,9 16,12 10,15" fill="#ffffff" />
-                                    </svg>
-                                  ) : (
-                                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                                  )}
-                                  <span>{item.platformNote}</span>
-                                </span>
-                              )}
-                            </a>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => playTrack(item)}
-                              className="flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-center px-1 text-center"
-                            >
-                              <span className="line-clamp-2 text-[0.875rem] font-medium leading-[1.35] text-[#111111]">
-                                {item.title}
-                              </span>
-
-                              {item.platformNote && (
-                                <span className="mt-1 inline-flex items-center gap-1.5 text-[0.72rem] font-medium text-[#555555]">
+                            {item.platformNote && (
+                              <span className="mt-1 inline-flex items-center gap-1.5 text-[0.72rem] font-medium text-[#555555]">
+                                {item.sourcePlatform === "youtube" ? (
                                   <svg
                                     viewBox="0 0 24 24"
                                     className="h-3.5 w-3.5 text-[#555555]"
@@ -239,26 +218,28 @@ export function LinktreePageClient({ initialData }: LinktreePageClientProps) {
                                     <rect x="2" y="5" width="20" height="14" rx="4" />
                                     <polygon points="10,9 16,12 10,15" fill="#ffffff" />
                                   </svg>
-                                  <span>{item.platformNote}</span>
-                                </span>
-                              )}
+                                ) : (
+                                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                                )}
+                                <span>{item.platformNote}</span>
+                              </span>
+                            )}
 
-                              {isCurrentPlaying && (
-                                <span
-                                  aria-hidden="true"
-                                  className="mt-1 inline-flex h-3 items-end gap-0.5"
-                                >
-                                  {[0, 0.16, 0.3].map((delay, i) => (
-                                    <span
-                                      key={i}
-                                      style={{ animationDelay: `${delay}s` }}
-                                      className="eq-bar h-2.5 w-[2.5px] rounded-full bg-[#111111]"
-                                    />
-                                  ))}
-                                </span>
-                              )}
-                            </button>
-                          )}
+                            {isCurrentPlaying && (
+                              <span
+                                aria-hidden="true"
+                                className="mt-1 inline-flex h-3 items-end gap-0.5"
+                              >
+                                {[0, 0.16, 0.3].map((delay, i) => (
+                                  <span
+                                    key={i}
+                                    style={{ animationDelay: `${delay}s` }}
+                                    className="eq-bar h-2.5 w-[2.5px] rounded-full bg-[#111111]"
+                                  />
+                                ))}
+                              </span>
+                            )}
+                          </button>
 
                           {/* Right 3-Dot Action Menu Button */}
                           <button
