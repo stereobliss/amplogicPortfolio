@@ -76,7 +76,7 @@ function ImageLinkField({
   value: string;
   fetchedImage?: string;
   onChange: (next: string) => void;
-  previewShape?: "square" | "circle" | "wide";
+  previewShape?: "square" | "free" | "wide";
   placeholder?: string;
 }) {
   const cloudinary = isCloudinaryUrl(value);
@@ -120,18 +120,22 @@ function ImageLinkField({
 
       <div className="flex items-center gap-3">
         <div
-          className={`shrink-0 overflow-hidden border border-black/10 bg-[#1a1a1a] ${
-            previewShape === "circle"
-              ? "h-14 w-14 rounded-full"
+          className={`shrink-0 overflow-hidden ${
+            previewShape === "free"
+              ? "flex h-20 w-28 items-center justify-center rounded-xl border border-dashed border-black/15 bg-[#e5e5e5] p-1.5"
               : previewShape === "wide"
-              ? "h-14 w-24 rounded-lg"
-              : "h-12 w-12 rounded-lg"
+              ? "h-14 w-24 rounded-lg border border-black/10 bg-[#1a1a1a]"
+              : "h-12 w-12 rounded-lg border border-black/10 bg-[#1a1a1a]"
           }`}
         >
           <img
             src={value || "/images/thumb-lucky-official.svg"}
             alt="Preview"
-            className="h-full w-full object-cover"
+            className={
+              previewShape === "free"
+                ? "max-h-full max-w-full object-contain"
+                : "h-full w-full object-cover"
+            }
           />
         </div>
 
@@ -903,9 +907,9 @@ export function AdminDashboardClient() {
 
               <div className="mt-5 space-y-4">
                 <ImageLinkField
-                  label="Profile Avatar (Cloudinary URL)"
+                  label="Studio Logo / Avatar (Cloudinary PNG URL)"
                   value={studioData.profile.avatar}
-                  previewShape="circle"
+                  previewShape="free"
                   onChange={(avatar) =>
                     updateData((prev) => ({
                       ...prev,

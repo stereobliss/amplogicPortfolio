@@ -100,12 +100,12 @@ export function LinktreePageClient({ initialData }: LinktreePageClientProps) {
         {/* Centered Profile Block */}
         <main id="main-content" tabIndex={-1} className="mt-2">
           <section className="lt-fade-2 flex flex-col items-center text-center">
-            <div className="h-24 w-24 overflow-hidden rounded-full border-2 border-white/80 bg-[#17130f] shadow-[0_6px_18px_rgba(0,0,0,0.16)]">
+            <div className="flex max-w-[260px] items-center justify-center bg-transparent sm:max-w-[300px]">
               <img
                 src={profile.avatar}
-                alt={`${profile.name} studio`}
+                alt={`${profile.name} logo`}
                 fetchPriority="high"
-                className="h-full w-full object-cover"
+                className="max-h-36 w-auto max-w-full object-contain drop-shadow-[0_4px_14px_rgba(0,0,0,0.08)] sm:max-h-40"
               />
             </div>
 
