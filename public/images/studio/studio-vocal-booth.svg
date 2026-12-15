@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720">
+  <defs>
+    <radialGradient id="vGlow" cx="55%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#e5a95c" stop-opacity="0.48"/>
+      <stop offset="52%" stop-color="#3a2412" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#0b0908" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="vMic" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2c2219"/><stop offset="50%" stop-color="#d7ab6e"/><stop offset="100%" stop-color="#19130e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="720" fill="url(#vGlow)"/>
+  <!-- Acoustic glass observation window -->
+  <rect x="120" y="95" width="440" height="310" rx="10" fill="#120e0b" fill-opacity="0.7" stroke="#6f5032" stroke-width="5"/>
+  <line x1="145" y1="380" x2="535" y2="120" stroke="#ffffff" stroke-opacity="0.06" stroke-width="28"/>
+  <!-- Acoustic wall slats -->
+  <g stroke="#855a30" stroke-opacity="0.28" stroke-width="4">
+    <line x1="720" y1="40" x2="720" y2="680"/><line x1="765" y1="40" x2="765" y2="680"/>
+    <line x1="810" y1="40" x2="810" y2="680"/><line x1="855" y1="40" x2="855" y2="680"/>
+    <line x1="900" y1="40" x2="900" y2="680"/><line x1="945" y1="40" x2="945" y2="680"/>
+    <line x1="990" y1="40" x2="990" y2="680"/><line x1="1035" y1="40" x2="1035" y2="680"/>
+  </g>
+  <!-- Condenser mic & pop filter -->
+  <g transform="translate(610, 140)">
+    <rect x="92" y="310" width="22" height="270" fill="#1a140f"/>
+    <rect x="64" y="130" width="78" height="135" rx="14" fill="url(#vMic)" stroke="#c89a5c" stroke-width="2"/>
+    <rect x="68" y="38" width="70" height="96" rx="35" fill="#9e7a4f" stroke="#ebc894" stroke-width="2"/>
+    <ellipse cx="103" cy="255" rx="84" ry="28" fill="none" stroke="#c89a5c" stroke-width="5"/>
+    <ellipse cx="-26" cy="140" rx="58" ry="82" fill="#0d0a08" fill-opacity="0.78" stroke="#6d5135" stroke-width="5"/>
+  </g>
+  <!-- Music stand & studio headphones -->
+  <polygon points="230,490 430,450 450,565 250,605" fill="#17130f" stroke="#5c442c" stroke-width="2"/>
+  <rect x="330" y="540" width="14" height="180" fill="#14100d"/>
+</svg>

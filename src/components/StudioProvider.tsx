@@ -31,12 +31,17 @@ interface StudioContextValue {
   selectedProject: PortfolioItem | null;
   openProject: (item: PortfolioItem) => void;
   closeProject: () => void;
+  tourOpen: boolean;
+  openStudioTour: () => void;
+  closeStudioTour: () => void;
   enquiryOpen: boolean;
   enquiryPresetService: string;
   openEnquiry: (service?: string) => void;
   closeEnquiry: () => void;
   enquiries: EnquiryRecord[];
   addEnquiry: (record: EnquiryRecord) => void;
+  toastMessage: string | null;
+  showToast: (msg: string) => void;
 }
 
 const StudioContext = createContext<StudioContextValue | null>(null);
@@ -50,10 +55,12 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   const [selectedProject, setSelectedProject] = useState<PortfolioItem | null>(
     null
   );
+  const [tourOpen, setTourOpen] = useState(false);
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [enquiryPresetService, setEnquiryPresetService] =
     useState("Mixing & Mastering");
   const [enquiries, setEnquiries] = useState<EnquiryRecord[]>([]);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
     setSavedIds(getSavedCreditIds());
@@ -83,6 +90,16 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     }, 220);
     return () => window.clearInterval(timer);
   }, [isPlaying]);
+
+  useEffect(() => {
+    if (!toastMessage) return;
+    const timer = window.setTimeout(() => setToastMessage(null), 2600);
+    return () => window.clearTimeout(timer);
+  }, [toastMessage]);
+
+  const showToast = useCallback((msg: string) => {
+    setToastMessage(msg);
+  }, []);
 
   const playTrack = useCallback(
     (item: PortfolioItem) => {
@@ -130,6 +147,14 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     setSelectedProject(null);
   }, []);
 
+  const openStudioTour = useCallback(() => {
+    setTourOpen(true);
+  }, []);
+
+  const closeStudioTour = useCallback(() => {
+    setTourOpen(false);
+  }, []);
+
   const openEnquiry = useCallback((service = "Mixing & Mastering") => {
     setEnquiryPresetService(service);
     setEnquiryOpen(true);
@@ -159,15 +184,29 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         selectedProject,
         openProject,
         closeProject,
+        tourOpen,
+        openStudioTour,
+        closeStudioTour,
         enquiryOpen,
         enquiryPresetService,
         openEnquiry,
         closeEnquiry,
         enquiries,
         addEnquiry,
+        toastMessage,
+        showToast,
       }}
     >
       {children}
+      {toastMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#111111] px-4 py-2 text-xs font-medium text-white shadow-lg"
+        >
+          {toastMessage}
+        </div>
+      )}
     </StudioContext.Provider>
   );
 }

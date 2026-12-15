@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5e7f9e"/>
+      <stop offset="100%" stop-color="#1f2e3d"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="240" rx="20" fill="url(#g)"/>
+  <circle cx="170" cy="68" r="52" fill="#eef5fb" opacity="0.14"/>
+  <circle cx="72" cy="172" r="64" fill="#000000" opacity="0.16"/>
+  <rect x="20" y="168" width="200" height="44" rx="10" fill="#000000" fill-opacity="0.34"/>
+  <text x="120" y="196" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="22" letter-spacing="1.5" fill="#eef5fb">SEASON 1</text>
+</svg>

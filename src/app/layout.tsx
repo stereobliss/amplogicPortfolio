@@ -1,26 +1,17 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { StudioProvider } from "@/components/StudioProvider";
 import { NowPlayingBar } from "@/components/NowPlayingBar";
 import { EnquiryDialog } from "@/components/EnquiryDialog";
 import { ProjectDialog } from "@/components/ProjectDialog";
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-serif",
-  display: "swap",
-  preload: false,
-});
+import { StudioTourDialog } from "@/components/StudioTourDialog";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
   display: "swap",
-  preload: false,
 });
 
 function resolveMetadataBase(): URL {
@@ -39,32 +30,31 @@ function resolveMetadataBase(): URL {
 export const metadata: Metadata = {
   metadataBase: resolveMetadataBase(),
   title: {
-    default: "Amplogic Audio | Crafting Sound. Shaping Experiences.",
+    default: "Amplogic Audio (@Amplogic_Audio) | Music & Audio Studio",
     template: "%s | Amplogic Audio",
   },
   description:
-    "Boutique audio production, mixing & mastering, OTT platform dubbing, and original music studio.",
+    "Amplogic Audio is your one stop solution for all your musical needs. Explore webshows, OTT platform dubbing, original music, and take a virtual studio tour.",
   keywords: [
     "Amplogic Audio",
-    "Audio Production",
     "Mixing and Mastering",
     "OTT Platform Dubbing",
-    "Sound Design",
-    "Original Music",
-    "Ad Films Audio",
+    "Music Production",
+    "Studio Tour",
+    "Webshows Audio",
   ],
   openGraph: {
     type: "website",
-    title: "Amplogic Audio | Crafting Sound. Shaping Experiences.",
+    title: "Amplogic Audio (@Amplogic_Audio)",
     description:
-      "Boutique audio production, mixing & mastering, OTT platform dubbing, and original music studio.",
+      "Amplogic Audio is your one stop solution for all your musical needs.",
     siteName: "Amplogic Audio",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Amplogic Audio | Crafting Sound. Shaping Experiences.",
+    title: "Amplogic Audio (@Amplogic_Audio)",
     description:
-      "Boutique audio production, mixing & mastering, OTT platform dubbing, and original music studio.",
+      "Amplogic Audio is your one stop solution for all your musical needs.",
   },
 };
 
@@ -74,17 +64,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${jakarta.variable}`}>
-      <body className="min-h-dvh bg-[#0b0a09] text-[#f5efe6] selection:bg-[#d7ab6e]/30 selection:text-[#f5efe6]">
+    <html lang="en" className={jakarta.variable}>
+      <body className="min-h-dvh bg-[#a7a7a7] text-[#111111] selection:bg-[#111111]/15 selection:text-[#111111]">
         <a
           href="#main-content"
-          className="visually-hidden fixed left-4 top-4 z-50 rounded-full bg-[#d7ab6e] px-4 py-2 text-sm font-semibold text-[#0b0a09] shadow-lg"
+          className="visually-hidden fixed left-4 top-4 z-50 rounded-full bg-[#111111] px-4 py-2 text-sm font-semibold text-white shadow-lg"
         >
           Skip to main content
         </a>
         <StudioProvider>
           {children}
           <NowPlayingBar />
+          <StudioTourDialog />
           <ProjectDialog />
           <EnquiryDialog />
         </StudioProvider>

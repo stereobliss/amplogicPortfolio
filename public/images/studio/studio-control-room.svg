@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720">
+  <defs>
+    <radialGradient id="cGlow" cx="50%" cy="35%" r="68%">
+      <stop offset="0%" stop-color="#f2b86d" stop-opacity="0.45"/>
+      <stop offset="45%" stop-color="#5d3b1a" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#0f0c09" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="woodPanel" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#c98e4c"/>
+      <stop offset="100%" stop-color="#5a3617"/>
+    </linearGradient>
+    <linearGradient id="deskTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#221c17"/>
+      <stop offset="100%" stop-color="#0c0a08"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="720" fill="#0f0c09"/>
+  <rect width="1200" height="720" fill="url(#cGlow)"/>
+
+  <!-- Back acoustic wood diffuser grid (matches studio avatar aesthetic) -->
+  <g transform="translate(320, 55)" opacity="0.92">
+    <rect x="0" y="0" width="560" height="270" rx="8" fill="#2a1a0d" stroke="#7d532a" stroke-width="2"/>
+    <g fill="url(#woodPanel)" opacity="0.82">
+      <rect x="20" y="20" width="52" height="52" rx="3"/><rect x="82" y="20" width="52" height="52" rx="3"/>
+      <rect x="144" y="20" width="52" height="52" rx="3"/><rect x="206" y="20" width="52" height="52" rx="3"/>
+      <rect x="268" y="20" width="52" height="52" rx="3"/><rect x="330" y="20" width="52" height="52" rx="3"/>
+      <rect x="392" y="20" width="52" height="52" rx="3"/><rect x="454" y="20" width="52" height="52" rx="3"/>
+      <rect x="20" y="84" width="52" height="52" rx="3" opacity="0.72"/><rect x="82" y="84" width="52" height="52" rx="3" opacity="0.95"/>
+      <rect x="144" y="84" width="52" height="52" rx="3" opacity="0.65"/><rect x="206" y="84" width="52" height="52" rx="3" opacity="0.88"/>
+      <rect x="268" y="84" width="52" height="52" rx="3" opacity="0.75"/><rect x="330" y="84" width="52" height="52" rx="3" opacity="0.95"/>
+      <rect x="392" y="84" width="52" height="52" rx="3" opacity="0.7"/><rect x="454" y="84" width="52" height="52" rx="3" opacity="0.85"/>
+    </g>
+  </g>
+
+  <!-- Side acoustic slat walls -->
+  <g fill="#2e1d10" stroke="#784f28" stroke-width="1" opacity="0.75">
+    <rect x="45" y="40" width="210" height="440" rx="6"/>
+    <rect x="945" y="40" width="210" height="440" rx="6"/>
+  </g>
+  <g stroke="#d7a464" stroke-opacity="0.35" stroke-width="3">
+    <line x1="75" y1="60" x2="75" y2="460"/><line x1="105" y1="60" x2="105" y2="460"/>
+    <line x1="135" y1="60" x2="135" y2="460"/><line x1="165" y1="60" x2="165" y2="460"/>
+    <line x1="195" y1="60" x2="195" y2="460"/><line x1="225" y1="60" x2="225" y2="460"/>
+    <line x1="975" y1="60" x2="975" y2="460"/><line x1="1005" y1="60" x2="1005" y2="460"/>
+    <line x1="1035" y1="60" x2="1035" y2="460"/><line x1="1065" y1="60" x2="1065" y2="460"/>
+    <line x1="1095" y1="60" x2="1095" y2="460"/><line x1="1125" y1="60" x2="1125" y2="460"/>
+  </g>
+
+  <!-- Dual Studio Monitors -->
+  <g>
+    <rect x="295" y="195" width="118" height="172" rx="12" fill="#171412" stroke="#47382b" stroke-width="2"/>
+    <circle cx="354" cy="258" r="36" fill="#0c0b0a" stroke="#d7a464" stroke-width="3"/>
+    <circle cx="354" cy="322" r="14" fill="#231c16"/>
+    <rect x="787" y="195" width="118" height="172" rx="12" fill="#171412" stroke="#47382b" stroke-width="2"/>
+    <circle cx="846" cy="258" r="36" fill="#0c0b0a" stroke="#d7a464" stroke-width="3"/>
+    <circle cx="846" cy="322" r="14" fill="#231c16"/>
+  </g>
+
+  <!-- Center DAW Display -->
+  <rect x="445" y="210" width="310" height="160" rx="8" fill="#0c0d0f" stroke="#4a4036" stroke-width="3"/>
+  <rect x="462" y="226" width="276" height="128" rx="4" fill="#14181d"/>
+  <path d="M 476 286 Q 515 245 552 290 T 628 286 T 720 282" fill="none" stroke="#e5b46e" stroke-width="2.5"/>
+  <path d="M 476 312 Q 530 295 580 318 T 720 308" fill="none" stroke="#6aa6b8" stroke-width="2" opacity="0.8"/>
+
+  <!-- Producer Desk + MIDI Keyboard Keys -->
+  <polygon points="150,430 1050,430 1160,720 40,720" fill="url(#deskTop)" stroke="#4c3824" stroke-width="2"/>
+  <g transform="translate(275, 495)">
+    <rect x="0" y="0" width="650" height="118" rx="6" fill="#11100f" stroke="#53402d" stroke-width="2"/>
+    <rect x="22" y="22" width="606" height="74" rx="3" fill="#f5efe6"/>
+    <g fill="#191614">
+      <rect x="48" y="22" width="16" height="46"/><rect x="78" y="22" width="16" height="46"/>
+      <rect x="132" y="22" width="16" height="46"/><rect x="162" y="22" width="16" height="46"/><rect x="192" y="22" width="16" height="46"/>
+      <rect x="246" y="22" width="16" height="46"/><rect x="276" y="22" width="16" height="46"/>
+      <rect x="330" y="22" width="16" height="46"/><rect x="360" y="22" width="16" height="46"/><rect x="390" y="22" width="16" height="46"/>
+      <rect x="444" y="22" width="16" height="46"/><rect x="474" y="22" width="16" height="46"/>
+      <rect x="528" y="22" width="16" height="46"/><rect x="558" y="22" width="16" height="46"/><rect x="588" y="22" width="16" height="46"/>
+    </g>
+  </g>
+</svg>

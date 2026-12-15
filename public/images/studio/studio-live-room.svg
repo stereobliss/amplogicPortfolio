@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720">
+  <defs>
+    <radialGradient id="lGlow" cx="42%" cy="38%" r="72%">
+      <stop offset="0%" stop-color="#ebad5e" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#352010" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#0d0a08" stop-opacity="1"/>
+    </radialGradient>
+    <radialGradient id="bodyWood" cx="45%" cy="45%" r="58%">
+      <stop offset="0%" stop-color="#db8f42"/><stop offset="58%" stop-color="#6b3413"/><stop offset="100%" stop-color="#1e0d05"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="720" fill="url(#lGlow)"/>
+  <!-- Warm hardwood floor reflection -->
+  <polygon points="0,540 1200,540 1200,720 0,720" fill="#160f0a"/>
+  <line x1="0" y1="540" x2="1200" y2="540" stroke="#7d542d" stroke-width="2" opacity="0.45"/>
+  <!-- Acoustic treatment panels -->
+  <rect x="110" y="90" width="240" height="360" rx="8" fill="#1e150e" stroke="#634427" stroke-width="2"/>
+  <rect x="850" y="90" width="240" height="360" rx="8" fill="#1e150e" stroke="#634427" stroke-width="2"/>
+  <!-- Acoustic Guitar on stand -->
+  <g transform="translate(360, 175) rotate(-8 140 200)">
+    <rect x="122" y="-35" width="34" height="240" fill="#23130b" stroke="#78502c" stroke-width="2"/>
+    <path d="M 139 145 C 65 145, 45 208, 72 256 C 84 278, 64 304, 46 336 C 20 385, 56 462, 139 462 C 222 462, 258 385, 232 336 C 214 304, 194 278, 206 256 C 233 208, 213 145, 139 145 Z" fill="url(#bodyWood)" stroke="#e5b370" stroke-width="2.5"/>
+    <circle cx="139" cy="252" r="40" fill="#120905" stroke="#c89252" stroke-width="3"/>
+    <rect x="96" y="352" width="86" height="18" rx="4" fill="#180c06"/>
+  </g>
+  <!-- Vintage Ribbon Mic & Studio Amp -->
+  <g transform="translate(690, 290)">
+    <rect x="65" y="135" width="180" height="145" rx="8" fill="#18130e" stroke="#7c5934" stroke-width="2"/>
+    <rect x="82" y="152" width="146" height="96" rx="4" fill="#261d14"/>
+    <rect x="10" y="18" width="12" height="260" fill="#231b14"/>
+    <ellipse cx="16" cy="24" rx="22" ry="30" fill="#2e2318" stroke="#d7ab6e" stroke-width="2"/>
+  </g>
+</svg>
