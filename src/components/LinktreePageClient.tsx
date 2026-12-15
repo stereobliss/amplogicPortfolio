@@ -64,29 +64,8 @@ export function LinktreePageClient({ initialData }: LinktreePageClientProps) {
   return (
     <div className="min-h-dvh bg-[#a7a7a7] px-0 py-0 sm:px-4 sm:py-8">
       <div className="linktree-sheet mx-auto w-full max-w-[600px] px-4 pb-14 pt-5 sm:rounded-[28px] sm:px-8 sm:pt-6">
-        {/* Top Utility Row matching Linktree screenshot */}
-        <header className="lt-fade-1 flex items-center justify-between">
-          <button
-            type="button"
-            onClick={openStudioTour}
-            aria-label="Open Amplogic Studio Tour"
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white text-[#111111] shadow-[0_2px_8px_rgba(0,0,0,0.08)] transition-transform duration-200 hover:scale-105"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              className="h-5 w-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.3"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <line x1="12" y1="3.5" x2="12" y2="20.5" />
-              <line x1="4.8" y1="7.8" x2="19.2" y2="16.2" />
-              <line x1="19.2" y1="7.8" x2="4.8" y2="16.2" />
-            </svg>
-          </button>
-
+        {/* Top Utility Row (Share button only) */}
+        <header className="lt-fade-1 flex items-center justify-end">
           <button
             type="button"
             onClick={handleSharePage}
