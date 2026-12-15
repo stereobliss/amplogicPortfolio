@@ -59,7 +59,7 @@ export interface EnquiryRecord {
 }
 
 export const STUDIO_PROFILE = {
-  // handle: "@Amplogic_Audio",
+  handle: "@Amplogic_Audio",
   name: "Amplogic Audio",
   bio: "Amplogic Audio is your one stop solution for all your musical needs.",
   avatar: "/images/studio/studio-control-room.svg",

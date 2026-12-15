@@ -3,7 +3,6 @@
 import React, { useEffect, useId, useRef } from "react";
 import {
   ArrowRight,
-  Bookmark,
   Copy,
   ExternalLink,
   Pause,
@@ -20,8 +19,6 @@ export function MediaEmbedDialog() {
     activeTrack,
     isPlaying,
     playTrack,
-    savedIds,
-    toggleSaved,
     openEnquiry,
     showToast,
   } = useStudio();
@@ -73,8 +70,6 @@ export function MediaEmbedDialog() {
   const resolved = resolveEmbedForUrl(mediaEmbedItem?.externalUrl);
   const isCurrentPlaying =
     mediaEmbedItem !== null && activeTrack?.id === mediaEmbedItem.id && isPlaying;
-  const isSaved =
-    mediaEmbedItem !== null && savedIds.includes(mediaEmbedItem.id);
 
   const handleCopy = async () => {
     if (!mediaEmbedItem) return;
@@ -261,19 +256,6 @@ export function MediaEmbedDialog() {
                 >
                   <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Copy</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => toggleSaved(mediaEmbedItem.id)}
-                  aria-pressed={isSaved}
-                  className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-black/15 bg-white px-3.5 py-1.5 text-xs font-medium text-[#111111] hover:bg-[#f5f5f5]"
-                >
-                  <Bookmark
-                    className={`h-3.5 w-3.5 ${isSaved ? "fill-[#111111]" : ""}`}
-                    aria-hidden="true"
-                  />
-                  <span>{isSaved ? "Saved" : "Save"}</span>
                 </button>
               </div>
 

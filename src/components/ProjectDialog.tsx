@@ -3,11 +3,9 @@
 import React, { useEffect, useId, useRef } from "react";
 import {
   ArrowRight,
-  Bookmark,
   CheckCircle2,
   Copy,
   ExternalLink,
-  Pause,
   Play,
   X,
 } from "lucide-react";
@@ -18,11 +16,6 @@ export function ProjectDialog() {
     selectedProject,
     closeProject,
     openMediaEmbed,
-    activeTrack,
-    isPlaying,
-    playTrack,
-    savedIds,
-    toggleSaved,
     openEnquiry,
     showToast,
   } = useStudio();
@@ -70,11 +63,6 @@ export function ProjectDialog() {
       dialog.removeEventListener("pointerup", onUp);
     };
   }, [closeProject]);
-
-  const isCurrentPlaying =
-    selectedProject !== null && activeTrack?.id === selectedProject.id && isPlaying;
-  const isSaved =
-    selectedProject !== null && savedIds.includes(selectedProject.id);
 
   const handleCopyCreditLink = async () => {
     if (!selectedProject) return;
@@ -195,41 +183,6 @@ export function ProjectDialog() {
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 )}
-
-                <button
-                  type="button"
-                  onClick={() => playTrack(selectedProject)}
-                  className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-opacity ${
-                    selectedProject.externalUrl
-                      ? "border border-black/15 bg-white text-[#111111] hover:bg-[#f5f5f5]"
-                      : "bg-[#111111] text-white hover:opacity-90"
-                  }`}
-                >
-                  {isCurrentPlaying ? (
-                    <>
-                      <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Pause Preview</span>
-                    </>
-                  ) : (
-                    <>
-                      <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Listen ({selectedProject.duration})</span>
-                    </>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => toggleSaved(selectedProject.id)}
-                  aria-pressed={isSaved}
-                  className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-black/15 bg-white px-3.5 py-2 text-xs font-medium text-[#111111] hover:bg-[#f5f5f5]"
-                >
-                  <Bookmark
-                    className={`h-3.5 w-3.5 ${isSaved ? "fill-[#111111]" : ""}`}
-                    aria-hidden="true"
-                  />
-                  <span>{isSaved ? "Saved" : "Save"}</span>
-                </button>
 
                 <button
                   type="button"

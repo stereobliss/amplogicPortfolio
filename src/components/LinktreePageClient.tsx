@@ -109,11 +109,13 @@ export function LinktreePageClient({ initialData }: LinktreePageClientProps) {
               />
             </div>
 
-            <h1 className="mt-4 text-[1.25rem] font-bold tracking-[-0.015em] text-[#111111] sm:text-[1.35rem]">
+            {/* Temporarily hidden handle per request */}
+            {/* <h1 className="mt-4 text-[1.25rem] font-bold tracking-[-0.015em] text-[#111111] sm:text-[1.35rem]">
               {profile.handle}
-            </h1>
+            </h1> */}
+            <h1 className="visually-hidden">{profile.name}</h1>
 
-            <p className="mt-1.5 max-w-[34ch] text-[0.875rem] font-medium leading-[1.45] text-[#262626]">
+            <p className="mt-3 max-w-[34ch] text-[0.875rem] font-medium leading-[1.45] text-[#262626]">
               {profile.bio}
             </p>
 
