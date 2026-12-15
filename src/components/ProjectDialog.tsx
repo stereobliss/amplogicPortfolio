@@ -6,6 +6,7 @@ import {
   Bookmark,
   CheckCircle2,
   Copy,
+  ExternalLink,
   Pause,
   Play,
   X,
@@ -76,7 +77,9 @@ export function ProjectDialog() {
 
   const handleCopyCreditLink = async () => {
     if (!selectedProject) return;
-    const url = `${window.location.origin}/#${selectedProject.id}`;
+    const url =
+      selectedProject.externalUrl ||
+      `${window.location.origin}/#${selectedProject.id}`;
     try {
       await navigator.clipboard.writeText(url);
       showToast(`Copied link for ${selectedProject.title}`);
@@ -84,6 +87,15 @@ export function ProjectDialog() {
       showToast("Link ready");
     }
   };
+
+  const openLinkLabel =
+    selectedProject?.sourcePlatform === "youtube"
+      ? "Watch on YouTube"
+      : selectedProject?.sourcePlatform === "spotify"
+      ? "Listen on Spotify"
+      : selectedProject?.sourcePlatform === "drive"
+      ? "Open in Google Drive"
+      : "Open Link";
 
   return (
     <dialog
@@ -156,10 +168,26 @@ export function ProjectDialog() {
 
             <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-black/10 pt-4">
               <div className="flex flex-wrap items-center gap-2">
+                {selectedProject.externalUrl && (
+                  <a
+                    href={selectedProject.externalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#111111] px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+                  >
+                    <span>{openLinkLabel}</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                )}
+
                 <button
                   type="button"
                   onClick={() => playTrack(selectedProject)}
-                  className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full bg-[#111111] px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+                  className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-opacity ${
+                    selectedProject.externalUrl
+                      ? "border border-black/15 bg-white text-[#111111] hover:bg-[#f5f5f5]"
+                      : "bg-[#111111] text-white hover:opacity-90"
+                  }`}
                 >
                   {isCurrentPlaying ? (
                     <>

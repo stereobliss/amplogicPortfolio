@@ -12,11 +12,14 @@ import {
   ExternalLink,
   Inbox,
   Layers,
+  Link2,
+  Loader2,
   Lock,
   LogOut,
   Plus,
   RotateCcw,
   Save,
+  Sparkles,
   Trash2,
   User,
 } from "lucide-react";
@@ -25,6 +28,7 @@ import type {
   EnquiryRecord,
   PortfolioCategory,
   PortfolioItem,
+  SourcePlatform,
   StudioTourRoom,
 } from "@/data/portfolio";
 import type { StorageMode, StudioData } from "@/lib/studioDb";
@@ -43,6 +47,19 @@ const AUDIO_PROFILES: { value: AudioProfile; label: string }[] = [
 
 type AdminTab = "links" | "profile" | "tour" | "enquiries";
 
+interface FetchedMetadata {
+  externalUrl: string;
+  sourcePlatform: SourcePlatform;
+  title?: string;
+  subtitle?: string;
+  platformNote?: string;
+  image?: string;
+  duration?: string;
+  year?: string;
+  description?: string;
+  warning?: string;
+}
+
 function isCloudinaryUrl(url: string): boolean {
   return url.includes("res.cloudinary.com");
 }
@@ -50,32 +67,55 @@ function isCloudinaryUrl(url: string): boolean {
 function ImageLinkField({
   label,
   value,
+  fetchedImage,
   onChange,
   previewShape = "square",
   placeholder = "https://res.cloudinary.com/your-cloud/image/upload/v1/...",
 }: {
   label: string;
   value: string;
+  fetchedImage?: string;
   onChange: (next: string) => void;
   previewShape?: "square" | "circle" | "wide";
   placeholder?: string;
 }) {
   const cloudinary = isCloudinaryUrl(value);
+  const usingFetched = Boolean(fetchedImage && value === fetchedImage);
 
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <label className="text-xs font-semibold text-[#222222]">{label}</label>
-        <span
-          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.65rem] font-semibold ${
-            cloudinary
-              ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-              : "bg-neutral-100 text-neutral-600 border border-neutral-200"
-          }`}
-        >
-          <Cloud className="h-3 w-3" aria-hidden="true" />
-          <span>{cloudinary ? "Cloudinary URL" : "Image URL"}</span>
-        </span>
+        <div className="flex items-center gap-2">
+          {fetchedImage && value !== fetchedImage && (
+            <button
+              type="button"
+              onClick={() => onChange(fetchedImage)}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-black/15 bg-white px-2.5 py-0.5 text-[0.65rem] font-semibold text-[#111111] hover:bg-[#f2f2f2]"
+            >
+              <RotateCcw className="h-2.5 w-2.5" aria-hidden="true" />
+              <span>Use Auto-Fetched</span>
+            </button>
+          )}
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.65rem] font-semibold ${
+              cloudinary
+                ? "border border-emerald-200 bg-emerald-50 text-emerald-700"
+                : usingFetched
+                ? "border border-sky-200 bg-sky-50 text-sky-700"
+                : "border border-neutral-200 bg-neutral-100 text-neutral-600"
+            }`}
+          >
+            <Cloud className="h-3 w-3" aria-hidden="true" />
+            <span>
+              {cloudinary
+                ? "Cloudinary URL"
+                : usingFetched
+                ? "Auto-Fetched Thumbnail"
+                : "Custom Image URL"}
+            </span>
+          </span>
+        </div>
       </div>
 
       <div className="flex items-center gap-3">
@@ -132,6 +172,10 @@ export function AdminDashboardClient() {
 
   const [newCategoryTitle, setNewCategoryTitle] = useState("");
   const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
+  const [quickImportUrlByCat, setQuickImportUrlByCat] = useState<
+    Record<string, string>
+  >({});
+  const [fetchingKey, setFetchingKey] = useState<string | null>(null);
 
   const loadProtectedData = useCallback(async () => {
     const [portfolioRes, enquiriesRes] = await Promise.all([
@@ -294,6 +338,143 @@ export function AdminDashboardClient() {
     setStudioData((prev) => (prev ? updater(prev) : prev));
     setDirty(true);
     setStatusBanner(null);
+  };
+
+  const fetchLinkMetadata = async (
+    url: string
+  ): Promise<FetchedMetadata | null> => {
+    const res = await fetch("/api/admin/fetch-metadata", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url }),
+    });
+
+    const data = (await res.json()) as {
+      metadata?: FetchedMetadata;
+      error?: string;
+    };
+
+    if (!res.ok || !data.metadata) {
+      setStatusBanner({
+        type: "error",
+        text: data.error || "Could not extract metadata from that link.",
+      });
+      return null;
+    }
+
+    return data.metadata;
+  };
+
+  const handleQuickImport = async (
+    e: React.FormEvent,
+    cat: PortfolioCategory
+  ) => {
+    e.preventDefault();
+    const rawUrl = (quickImportUrlByCat[cat.id] ?? "").trim();
+    if (!rawUrl) return;
+
+    setFetchingKey(`cat:${cat.id}`);
+    setStatusBanner(null);
+    try {
+      const meta = await fetchLinkMetadata(rawUrl);
+      if (!meta) return;
+
+      const defaultThumb = "/images/thumb-lucky-official.svg";
+      const resolvedImage = meta.image || defaultThumb;
+
+      const newItem: PortfolioItem = {
+        id: `item-${Date.now().toString(36)}`,
+        title: meta.title || "Untitled Track / Project",
+        subtitle: meta.subtitle || cat.title,
+        externalUrl: meta.externalUrl,
+        sourcePlatform: meta.sourcePlatform,
+        platformNote: meta.platformNote,
+        categoryId: cat.id,
+        categoryLabel: cat.title,
+        role:
+          meta.sourcePlatform === "youtube"
+            ? "Audio Production / Mix & Master"
+            : meta.sourcePlatform === "spotify"
+            ? "Music Production & Mastering"
+            : "Studio Deliverable",
+        year: meta.year || String(new Date().getFullYear()),
+        duration: meta.duration || "0:40",
+        image: resolvedImage,
+        fetchedImage: meta.image,
+        description:
+          meta.description ||
+          "Produced, mixed, and mastered at Amplogic Audio.",
+        deliverables: ["Mixing", "Mastering"],
+        audioProfile:
+          meta.sourcePlatform === "spotify"
+            ? "acoustic-soul"
+            : "indie-master",
+      };
+
+      updateData((prev) => ({
+        ...prev,
+        categories: prev.categories.map((c) =>
+          c.id === cat.id ? { ...c, items: [...c.items, newItem] } : c
+        ),
+      }));
+
+      setQuickImportUrlByCat((prev) => ({ ...prev, [cat.id]: "" }));
+      setExpandedItemId(newItem.id);
+      setStatusBanner({
+        type: meta.warning ? "error" : "success",
+        text:
+          meta.warning ||
+          `Auto-fetched details for "${newItem.title}" (${meta.sourcePlatform.toUpperCase()}). Remember to click Save Changes.`,
+      });
+    } finally {
+      setFetchingKey(null);
+    }
+  };
+
+  const handleRefetchExistingItem = async (
+    catId: string,
+    item: PortfolioItem
+  ) => {
+    const url = (item.externalUrl ?? "").trim();
+    if (!url) {
+      setStatusBanner({
+        type: "error",
+        text: "Paste a YouTube, Spotify, or Google Drive link first.",
+      });
+      return;
+    }
+
+    setFetchingKey(`item:${item.id}`);
+    setStatusBanner(null);
+    try {
+      const meta = await fetchLinkMetadata(url);
+      if (!meta) return;
+
+      updateItem(catId, item.id, {
+        externalUrl: meta.externalUrl,
+        sourcePlatform: meta.sourcePlatform,
+        title: meta.title || item.title,
+        subtitle: meta.subtitle || item.subtitle,
+        platformNote: meta.platformNote ?? item.platformNote,
+        duration: meta.duration || item.duration,
+        year: meta.year || item.year,
+        description: meta.description || item.description,
+        fetchedImage: meta.image || item.fetchedImage,
+        // Keep custom Cloudinary image if admin explicitly uploaded one; otherwise apply fetched thumbnail
+        image: isCloudinaryUrl(item.image)
+          ? item.image
+          : meta.image || item.image,
+      });
+
+      setStatusBanner({
+        type: meta.warning ? "error" : "success",
+        text:
+          meta.warning ||
+          `Updated details from ${meta.sourcePlatform.toUpperCase()}. Click Save Changes to publish.`,
+      });
+    } finally {
+      setFetchingKey(null);
+    }
   };
 
   // Category & Item helpers
@@ -506,7 +687,7 @@ export function AdminDashboardClient() {
             Amplogic Studio Admin
           </h1>
           <p className="mt-1 text-sm text-[#4a4a4a]">
-            Sign in to edit links, upload Cloudinary image URLs, manage the Studio Tour, and review enquiries.
+            Sign in to auto-import YouTube, Spotify &amp; Drive links, upload custom Cloudinary thumbnails, manage the Studio Tour, and review enquiries.
           </p>
 
           <div className="mt-4 rounded-xl border border-black/10 bg-white/80 p-3 text-xs text-[#333333]">
@@ -593,8 +774,8 @@ export function AdminDashboardClient() {
             <span
               className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[0.7rem] font-semibold ${
                 storageMode === "mongodb"
-                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                  : "bg-amber-50 text-amber-800 border border-amber-200"
+                  ? "border border-emerald-200 bg-emerald-50 text-emerald-700"
+                  : "border border-amber-200 bg-amber-50 text-amber-800"
               }`}
             >
               <Database className="h-3 w-3" aria-hidden="true" />
@@ -679,11 +860,15 @@ export function AdminDashboardClient() {
         </nav>
       </header>
 
-      <main id="main-content" tabIndex={-1} className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto max-w-5xl px-4 py-6 sm:px-6"
+      >
         {statusBanner && (
           <div
             role="status"
-            className={`mb-5 flex items-center justify-between rounded-xl border px-4 py-3 text-xs font-medium ${
+            className={`mb-5 flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs font-medium ${
               statusBanner.type === "success"
                 ? "border-emerald-300 bg-emerald-50 text-emerald-800"
                 : "border-red-300 bg-red-50 text-red-800"
@@ -691,14 +876,14 @@ export function AdminDashboardClient() {
           >
             <span className="flex items-center gap-2">
               {statusBanner.type === "success" && (
-                <Check className="h-4 w-4" aria-hidden="true" />
+                <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
               )}
               <span>{statusBanner.text}</span>
             </span>
             <button
               type="button"
               onClick={() => setStatusBanner(null)}
-              className="cursor-pointer underline"
+              className="shrink-0 cursor-pointer underline"
             >
               Dismiss
             </button>
@@ -828,311 +1013,419 @@ export function AdminDashboardClient() {
               </button>
             </form>
 
-            {studioData.categories.map((cat, cIdx) => (
-              <div
-                key={cat.id}
-                className="rounded-2xl border border-black/10 bg-white p-4 shadow-xs sm:p-5"
-              >
-                {/* Category Header Row */}
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/10 pb-3.5">
-                  <input
-                    type="text"
-                    value={cat.title}
-                    onChange={(e) =>
-                      updateData((prev) => ({
-                        ...prev,
-                        categories: prev.categories.map((c) =>
-                          c.id === cat.id ? { ...c, title: e.target.value } : c
-                        ),
-                      }))
-                    }
-                    aria-label="Category heading"
-                    className="min-w-[220px] flex-1 rounded-lg border border-transparent bg-transparent px-2 py-1 text-sm font-bold uppercase tracking-[0.04em] text-[#111111] hover:border-black/10 focus:border-black/25 focus:bg-[#fafafa]"
-                  />
+            {studioData.categories.map((cat, cIdx) => {
+              const isImporting = fetchingKey === `cat:${cat.id}`;
+              return (
+                <div
+                  key={cat.id}
+                  className="rounded-2xl border border-black/10 bg-white p-4 shadow-xs sm:p-5"
+                >
+                  {/* Category Header Row */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/10 pb-3.5">
+                    <input
+                      type="text"
+                      value={cat.title}
+                      onChange={(e) =>
+                        updateData((prev) => ({
+                          ...prev,
+                          categories: prev.categories.map((c) =>
+                            c.id === cat.id
+                              ? { ...c, title: e.target.value }
+                              : c
+                          ),
+                        }))
+                      }
+                      aria-label="Category heading"
+                      className="min-w-[220px] flex-1 rounded-lg border border-transparent bg-transparent px-2 py-1 text-sm font-bold uppercase tracking-[0.04em] text-[#111111] hover:border-black/10 focus:border-black/25 focus:bg-[#fafafa]"
+                    />
 
-                  <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => moveCategory(cIdx, -1)}
+                        disabled={cIdx === 0}
+                        aria-label="Move category up"
+                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-black/10 text-[#555555] hover:bg-[#f5f5f5] disabled:opacity-30"
+                      >
+                        <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => moveCategory(cIdx, 1)}
+                        disabled={cIdx === studioData.categories.length - 1}
+                        aria-label="Move category down"
+                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-black/10 text-[#555555] hover:bg-[#f5f5f5] disabled:opacity-30"
+                      >
+                        <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => addItemToCategory(cat)}
+                        className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-black/15 bg-white px-3 text-xs font-semibold text-[#111111] hover:bg-[#f5f5f5]"
+                      >
+                        <Plus className="h-3 w-3" aria-hidden="true" />
+                        <span>Blank Link</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteCategory(cat.id)}
+                        aria-label={`Delete ${cat.title}`}
+                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-red-200 text-red-600 hover:bg-red-50"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Quick Auto-Import from YouTube / Spotify / Google Drive */}
+                  <form
+                    onSubmit={(e) => handleQuickImport(e, cat)}
+                    className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-black/15 bg-[#f7f7f7] p-2.5"
+                  >
+                    <Link2
+                      className="ml-1 h-3.5 w-3.5 shrink-0 text-[#555555]"
+                      aria-hidden="true"
+                    />
+                    <input
+                      type="url"
+                      value={quickImportUrlByCat[cat.id] ?? ""}
+                      onChange={(e) =>
+                        setQuickImportUrlByCat((prev) => ({
+                          ...prev,
+                          [cat.id]: e.target.value,
+                        }))
+                      }
+                      placeholder="Paste YouTube, Spotify, or Google Drive link to auto-fetch title, thumbnail & duration..."
+                      className="min-w-[210px] flex-1 bg-transparent px-1 py-1 text-xs text-[#111111] placeholder:text-[#777777] focus:outline-none"
+                    />
                     <button
-                      type="button"
-                      onClick={() => moveCategory(cIdx, -1)}
-                      disabled={cIdx === 0}
-                      aria-label="Move category up"
-                      className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-black/10 text-[#555555] hover:bg-[#f5f5f5] disabled:opacity-30"
+                      type="submit"
+                      disabled={
+                        isImporting || !(quickImportUrlByCat[cat.id] ?? "").trim()
+                      }
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full bg-[#111111] px-3.5 py-1 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-45"
                     >
-                      <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                      {isImporting ? (
+                        <>
+                          <Loader2
+                            className="h-3 w-3 animate-spin"
+                            aria-hidden="true"
+                          />
+                          <span>Fetching...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="h-3 w-3" aria-hidden="true" />
+                          <span>Fetch &amp; Add</span>
+                        </>
+                      )}
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => moveCategory(cIdx, 1)}
-                      disabled={cIdx === studioData.categories.length - 1}
-                      aria-label="Move category down"
-                      className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-black/10 text-[#555555] hover:bg-[#f5f5f5] disabled:opacity-30"
-                    >
-                      <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => addItemToCategory(cat)}
-                      className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full bg-[#111111] px-3 text-xs font-semibold text-white hover:opacity-90"
-                    >
-                      <Plus className="h-3 w-3" aria-hidden="true" />
-                      <span>Add Link</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => deleteCategory(cat.id)}
-                      aria-label={`Delete ${cat.title}`}
-                      className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-red-200 text-red-600 hover:bg-red-50"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
+                  </form>
+
+                  {/* Items in Category */}
+                  <div className="mt-3 space-y-2.5">
+                    {cat.items.length === 0 ? (
+                      <p className="py-4 text-center text-xs text-[#666666]">
+                        No links in this category yet. Paste a YouTube/Spotify/Drive link above or click &ldquo;Blank Link&rdquo;.
+                      </p>
+                    ) : (
+                      cat.items.map((item, iIdx) => {
+                        const isExpanded = expandedItemId === item.id;
+                        const isRefetching = fetchingKey === `item:${item.id}`;
+                        return (
+                          <div
+                            key={item.id}
+                            className="rounded-xl border border-black/10 bg-[#fafafa] p-3"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2.5">
+                              <div className="flex min-w-0 flex-1 items-center gap-3">
+                                <img
+                                  src={item.image}
+                                  alt=""
+                                  className="h-10 w-10 shrink-0 rounded-lg bg-[#1a1a1a] object-cover"
+                                />
+                                <div className="min-w-0 flex-1">
+                                  <p className="truncate text-xs font-bold text-[#111111]">
+                                    {item.title}
+                                  </p>
+                                  <p className="truncate text-[0.7rem] text-[#666666]">
+                                    {item.subtitle}
+                                    {item.duration ? ` • ${item.duration}` : ""}
+                                    {isCloudinaryUrl(item.image)
+                                      ? " • Cloudinary"
+                                      : ""}
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => moveItem(cat.id, iIdx, -1)}
+                                  disabled={iIdx === 0}
+                                  aria-label="Move link up"
+                                  className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-black/10 bg-white text-[#555555] disabled:opacity-30"
+                                >
+                                  <ArrowUp className="h-3 w-3" aria-hidden="true" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => moveItem(cat.id, iIdx, 1)}
+                                  disabled={iIdx === cat.items.length - 1}
+                                  aria-label="Move link down"
+                                  className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-black/10 bg-white text-[#555555] disabled:opacity-30"
+                                >
+                                  <ArrowDown
+                                    className="h-3 w-3"
+                                    aria-hidden="true"
+                                  />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setExpandedItemId(
+                                      isExpanded ? null : item.id
+                                    )
+                                  }
+                                  className="cursor-pointer rounded-full border border-black/15 bg-white px-3 py-1 text-[0.7rem] font-semibold text-[#111111] hover:bg-[#f0f0f0]"
+                                >
+                                  {isExpanded ? "Done" : "Edit"}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => deleteItem(cat.id, item.id)}
+                                  aria-label={`Delete ${item.title}`}
+                                  className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-red-200 bg-white text-red-600 hover:bg-red-50"
+                                >
+                                  <Trash2 className="h-3 w-3" aria-hidden="true" />
+                                </button>
+                              </div>
+                            </div>
+
+                            {isExpanded && (
+                              <div className="mt-3.5 space-y-3 border-t border-black/10 pt-3.5">
+                                {/* Direct YouTube / Spotify / Drive Link + Re-Fetch */}
+                                <div>
+                                  <label className="mb-1 block text-xs font-semibold text-[#222222]">
+                                    Direct Link URL (YouTube / Spotify / Google Drive)
+                                  </label>
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <input
+                                      type="url"
+                                      value={item.externalUrl ?? ""}
+                                      onChange={(e) =>
+                                        updateItem(cat.id, item.id, {
+                                          externalUrl: e.target.value,
+                                        })
+                                      }
+                                      placeholder="https://youtube.com/watch?v=... or https://open.spotify.com/track/..."
+                                      className="min-w-[200px] flex-1 rounded-lg border border-black/15 bg-white px-3 py-1.5 text-xs text-[#111111]"
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        handleRefetchExistingItem(cat.id, item)
+                                      }
+                                      disabled={
+                                        isRefetching ||
+                                        !(item.externalUrl ?? "").trim()
+                                      }
+                                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full bg-[#111111] px-3 py-1 text-[0.7rem] font-semibold text-white hover:opacity-90 disabled:opacity-45"
+                                    >
+                                      {isRefetching ? (
+                                        <>
+                                          <Loader2
+                                            className="h-3 w-3 animate-spin"
+                                            aria-hidden="true"
+                                          />
+                                          <span>Fetching...</span>
+                                        </>
+                                      ) : (
+                                        <>
+                                          <Sparkles
+                                            className="h-3 w-3"
+                                            aria-hidden="true"
+                                          />
+                                          <span>Auto-Fetch Details</span>
+                                        </>
+                                      )}
+                                    </button>
+                                  </div>
+                                </div>
+
+                                <ImageLinkField
+                                  label="Thumbnail Image (Auto-Fetched or Custom Cloudinary URL)"
+                                  value={item.image}
+                                  fetchedImage={item.fetchedImage}
+                                  onChange={(image) =>
+                                    updateItem(cat.id, item.id, { image })
+                                  }
+                                />
+
+                                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                  <div>
+                                    <label className="mb-1 block text-xs font-semibold text-[#222222]">
+                                      Link Title
+                                    </label>
+                                    <input
+                                      type="text"
+                                      value={item.title}
+                                      onChange={(e) =>
+                                        updateItem(cat.id, item.id, {
+                                          title: e.target.value,
+                                        })
+                                      }
+                                      className="w-full rounded-lg border border-black/15 bg-white px-3 py-1.5 text-xs text-[#111111]"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="mb-1 block text-xs font-semibold text-[#222222]">
+                                      Subtitle / Client / Artist
+                                    </label>
+                                    <input
+                                      type="text"
+                                      value={item.subtitle}
+                                      onChange={(e) =>
+                                        updateItem(cat.id, item.id, {
+                                          subtitle: e.target.value,
+                                        })
+                                      }
+                                      className="w-full rounded-lg border border-black/15 bg-white px-3 py-1.5 text-xs text-[#111111]"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                                  <div>
+                                    <label className="mb-1 block text-xs font-semibold text-[#222222]">
+                                      Platform Badge (Optional)
+                                    </label>
+                                    <input
+                                      type="text"
+                                      value={item.platformNote ?? ""}
+                                      onChange={(e) =>
+                                        updateItem(cat.id, item.id, {
+                                          platformNote: e.target.value,
+                                        })
+                                      }
+                                      placeholder="e.g. YouTube · Adidev Bhakti"
+                                      className="w-full rounded-lg border border-black/15 bg-white px-3 py-1.5 text-xs text-[#111111]"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="mb-1 block text-xs font-semibold text-[#222222]">
+                                      Role
+                                    </label>
+                                    <input
+                                      type="text"
+                                      value={item.role}
+                                      onChange={(e) =>
+                                        updateItem(cat.id, item.id, {
+                                          role: e.target.value,
+                                        })
+                                      }
+                                      className="w-full rounded-lg border border-black/15 bg-white px-3 py-1.5 text-xs text-[#111111]"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="mb-1 block text-xs font-semibold text-[#222222]">
+                                      Audio Preview Mood
+                                    </label>
+                                    <select
+                                      value={item.audioProfile}
+                                      onChange={(e) =>
+                                        updateItem(cat.id, item.id, {
+                                          audioProfile: e.target
+                                            .value as AudioProfile,
+                                        })
+                                      }
+                                      className="w-full rounded-lg border border-black/15 bg-white px-3 py-1.5 text-xs text-[#111111]"
+                                    >
+                                      {AUDIO_PROFILES.map((ap) => (
+                                        <option key={ap.value} value={ap.value}>
+                                          {ap.label}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                                  <div>
+                                    <label className="mb-1 block text-xs font-semibold text-[#222222]">
+                                      Year
+                                    </label>
+                                    <input
+                                      type="text"
+                                      value={item.year}
+                                      onChange={(e) =>
+                                        updateItem(cat.id, item.id, {
+                                          year: e.target.value,
+                                        })
+                                      }
+                                      className="w-full rounded-lg border border-black/15 bg-white px-3 py-1.5 text-xs text-[#111111]"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="mb-1 block text-xs font-semibold text-[#222222]">
+                                      Duration
+                                    </label>
+                                    <input
+                                      type="text"
+                                      value={item.duration}
+                                      onChange={(e) =>
+                                        updateItem(cat.id, item.id, {
+                                          duration: e.target.value,
+                                        })
+                                      }
+                                      className="w-full rounded-lg border border-black/15 bg-white px-3 py-1.5 text-xs text-[#111111]"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="mb-1 block text-xs font-semibold text-[#222222]">
+                                      Deliverables (comma-separated)
+                                    </label>
+                                    <input
+                                      type="text"
+                                      value={item.deliverables.join(", ")}
+                                      onChange={(e) =>
+                                        updateItem(cat.id, item.id, {
+                                          deliverables: e.target.value
+                                            .split(",")
+                                            .map((s) => s.trim())
+                                            .filter(Boolean),
+                                        })
+                                      }
+                                      className="w-full rounded-lg border border-black/15 bg-white px-3 py-1.5 text-xs text-[#111111]"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div>
+                                  <label className="mb-1 block text-xs font-semibold text-[#222222]">
+                                    Project Notes
+                                  </label>
+                                  <textarea
+                                    rows={2}
+                                    value={item.description}
+                                    onChange={(e) =>
+                                      updateItem(cat.id, item.id, {
+                                        description: e.target.value,
+                                      })
+                                    }
+                                    className="w-full rounded-lg border border-black/15 bg-white px-3 py-1.5 text-xs text-[#111111]"
+                                  />
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })
+                    )}
                   </div>
                 </div>
-
-                {/* Items in Category */}
-                <div className="mt-3 space-y-2.5">
-                  {cat.items.length === 0 ? (
-                    <p className="py-4 text-center text-xs text-[#666666]">
-                      No links in this category yet. Click &ldquo;Add Link&rdquo; above.
-                    </p>
-                  ) : (
-                    cat.items.map((item, iIdx) => {
-                      const isExpanded = expandedItemId === item.id;
-                      return (
-                        <div
-                          key={item.id}
-                          className="rounded-xl border border-black/10 bg-[#fafafa] p-3"
-                        >
-                          <div className="flex flex-wrap items-center justify-between gap-2.5">
-                            <div className="flex min-w-0 flex-1 items-center gap-3">
-                              <img
-                                src={item.image}
-                                alt=""
-                                className="h-10 w-10 shrink-0 rounded-lg object-cover bg-[#1a1a1a]"
-                              />
-                              <div className="min-w-0 flex-1">
-                                <p className="truncate text-xs font-bold text-[#111111]">
-                                  {item.title}
-                                </p>
-                                <p className="truncate text-[0.7rem] text-[#666666]">
-                                  {item.subtitle}
-                                  {isCloudinaryUrl(item.image)
-                                    ? " • Cloudinary"
-                                    : ""}
-                                </p>
-                              </div>
-                            </div>
-
-                            <div className="flex items-center gap-1">
-                              <button
-                                type="button"
-                                onClick={() => moveItem(cat.id, iIdx, -1)}
-                                disabled={iIdx === 0}
-                                aria-label="Move link up"
-                                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-black/10 bg-white text-[#555555] disabled:opacity-30"
-                              >
-                                <ArrowUp className="h-3 w-3" aria-hidden="true" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => moveItem(cat.id, iIdx, 1)}
-                                disabled={iIdx === cat.items.length - 1}
-                                aria-label="Move link down"
-                                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-black/10 bg-white text-[#555555] disabled:opacity-30"
-                              >
-                                <ArrowDown className="h-3 w-3" aria-hidden="true" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setExpandedItemId(isExpanded ? null : item.id)
-                                }
-                                className="cursor-pointer rounded-full border border-black/15 bg-white px-3 py-1 text-[0.7rem] font-semibold text-[#111111] hover:bg-[#f0f0f0]"
-                              >
-                                {isExpanded ? "Done" : "Edit"}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => deleteItem(cat.id, item.id)}
-                                aria-label={`Delete ${item.title}`}
-                                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-red-200 bg-white text-red-600 hover:bg-red-50"
-                              >
-                                <Trash2 className="h-3 w-3" aria-hidden="true" />
-                              </button>
-                            </div>
-                          </div>
-
-                          {isExpanded && (
-                            <div className="mt-3.5 space-y-3 border-t border-black/10 pt-3.5">
-                              <ImageLinkField
-                                label="Thumbnail Image (Cloudinary URL)"
-                                value={item.image}
-                                onChange={(image) =>
-                                  updateItem(cat.id, item.id, { image })
-                                }
-                              />
-
-                              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                <div>
-                                  <label className="mb-1 block text-xs font-semibold text-[#222222]">
-                                    Link Title
-                                  </label>
-                                  <input
-                                    type="text"
-                                    value={item.title}
-                                    onChange={(e) =>
-                                      updateItem(cat.id, item.id, {
-                                        title: e.target.value,
-                                      })
-                                    }
-                                    className="w-full rounded-lg border border-black/15 bg-white px-3 py-1.5 text-xs text-[#111111]"
-                                  />
-                                </div>
-                                <div>
-                                  <label className="mb-1 block text-xs font-semibold text-[#222222]">
-                                    Subtitle / Client
-                                  </label>
-                                  <input
-                                    type="text"
-                                    value={item.subtitle}
-                                    onChange={(e) =>
-                                      updateItem(cat.id, item.id, {
-                                        subtitle: e.target.value,
-                                      })
-                                    }
-                                    className="w-full rounded-lg border border-black/15 bg-white px-3 py-1.5 text-xs text-[#111111]"
-                                  />
-                                </div>
-                              </div>
-
-                              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                                <div>
-                                  <label className="mb-1 block text-xs font-semibold text-[#222222]">
-                                    Platform Badge (Optional)
-                                  </label>
-                                  <input
-                                    type="text"
-                                    value={item.platformNote ?? ""}
-                                    onChange={(e) =>
-                                      updateItem(cat.id, item.id, {
-                                        platformNote: e.target.value,
-                                      })
-                                    }
-                                    placeholder="e.g. YouTube · Adidev Bhakti"
-                                    className="w-full rounded-lg border border-black/15 bg-white px-3 py-1.5 text-xs text-[#111111]"
-                                  />
-                                </div>
-                                <div>
-                                  <label className="mb-1 block text-xs font-semibold text-[#222222]">
-                                    Role
-                                  </label>
-                                  <input
-                                    type="text"
-                                    value={item.role}
-                                    onChange={(e) =>
-                                      updateItem(cat.id, item.id, {
-                                        role: e.target.value,
-                                      })
-                                    }
-                                    className="w-full rounded-lg border border-black/15 bg-white px-3 py-1.5 text-xs text-[#111111]"
-                                  />
-                                </div>
-                                <div>
-                                  <label className="mb-1 block text-xs font-semibold text-[#222222]">
-                                    Audio Preview Mood
-                                  </label>
-                                  <select
-                                    value={item.audioProfile}
-                                    onChange={(e) =>
-                                      updateItem(cat.id, item.id, {
-                                        audioProfile: e.target.value as AudioProfile,
-                                      })
-                                    }
-                                    className="w-full rounded-lg border border-black/15 bg-white px-3 py-1.5 text-xs text-[#111111]"
-                                  >
-                                    {AUDIO_PROFILES.map((ap) => (
-                                      <option key={ap.value} value={ap.value}>
-                                        {ap.label}
-                                      </option>
-                                    ))}
-                                  </select>
-                                </div>
-                              </div>
-
-                              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                                <div>
-                                  <label className="mb-1 block text-xs font-semibold text-[#222222]">
-                                    Year
-                                  </label>
-                                  <input
-                                    type="text"
-                                    value={item.year}
-                                    onChange={(e) =>
-                                      updateItem(cat.id, item.id, {
-                                        year: e.target.value,
-                                      })
-                                    }
-                                    className="w-full rounded-lg border border-black/15 bg-white px-3 py-1.5 text-xs text-[#111111]"
-                                  />
-                                </div>
-                                <div>
-                                  <label className="mb-1 block text-xs font-semibold text-[#222222]">
-                                    Duration
-                                  </label>
-                                  <input
-                                    type="text"
-                                    value={item.duration}
-                                    onChange={(e) =>
-                                      updateItem(cat.id, item.id, {
-                                        duration: e.target.value,
-                                      })
-                                    }
-                                    className="w-full rounded-lg border border-black/15 bg-white px-3 py-1.5 text-xs text-[#111111]"
-                                  />
-                                </div>
-                                <div>
-                                  <label className="mb-1 block text-xs font-semibold text-[#222222]">
-                                    Deliverables (comma-separated)
-                                  </label>
-                                  <input
-                                    type="text"
-                                    value={item.deliverables.join(", ")}
-                                    onChange={(e) =>
-                                      updateItem(cat.id, item.id, {
-                                        deliverables: e.target.value
-                                          .split(",")
-                                          .map((s) => s.trim())
-                                          .filter(Boolean),
-                                      })
-                                    }
-                                    className="w-full rounded-lg border border-black/15 bg-white px-3 py-1.5 text-xs text-[#111111]"
-                                  />
-                                </div>
-                              </div>
-
-                              <div>
-                                <label className="mb-1 block text-xs font-semibold text-[#222222]">
-                                  Project Notes
-                                </label>
-                                <textarea
-                                  rows={2}
-                                  value={item.description}
-                                  onChange={(e) =>
-                                    updateItem(cat.id, item.id, {
-                                      description: e.target.value,
-                                    })
-                                  }
-                                  className="w-full rounded-lg border border-black/15 bg-white px-3 py-1.5 text-xs text-[#111111]"
-                                />
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </section>
         )}
 
@@ -1161,7 +1454,7 @@ export function AdminDashboardClient() {
             {studioData.tourSpaces.map((room, rIdx) => (
               <div
                 key={room.id}
-                className="rounded-2xl border border-black/10 bg-white p-5 shadow-xs space-y-4"
+                className="space-y-4 rounded-2xl border border-black/10 bg-white p-5 shadow-xs"
               >
                 <div className="flex items-center justify-between gap-2 border-b border-black/10 pb-3">
                   <span className="text-sm font-bold text-[#111111]">

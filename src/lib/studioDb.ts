@@ -59,6 +59,17 @@ function getLocalEnquiriesFilePath(): string {
   return path.join(process.cwd(), "data", "enquiries.json");
 }
 
+export function isValidExternalUrl(url: string): boolean {
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
 export function isValidImageUrl(url: string): boolean {
   const trimmed = url.trim();
   if (!trimmed) return false;
@@ -104,6 +115,11 @@ export function sanitizeStudioData(input: Partial<StudioData>): StudioData {
                     `${catId}-${iIdx + 1}-${Date.now().toString(36)}`,
                   title: item.title.trim(),
                   subtitle: item.subtitle?.trim() || catTitle,
+                  externalUrl:
+                    item.externalUrl && isValidExternalUrl(item.externalUrl)
+                      ? item.externalUrl.trim()
+                      : undefined,
+                  sourcePlatform: item.sourcePlatform || undefined,
                   platformNote: item.platformNote?.trim() || undefined,
                   categoryId: catId,
                   categoryLabel: item.categoryLabel?.trim() || catTitle,
@@ -114,6 +130,10 @@ export function sanitizeStudioData(input: Partial<StudioData>): StudioData {
                     item.image && isValidImageUrl(item.image)
                       ? item.image.trim()
                       : "/images/thumb-lucky-official.svg",
+                  fetchedImage:
+                    item.fetchedImage && isValidImageUrl(item.fetchedImage)
+                      ? item.fetchedImage.trim()
+                      : undefined,
                   description:
                     item.description?.trim() ||
                     "Produced, mixed, and mastered at Amplogic Audio.",

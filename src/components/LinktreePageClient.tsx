@@ -4,6 +4,7 @@ import React, { useEffect } from "react";
 import Link from "next/link";
 import {
   Camera,
+  ExternalLink,
   Mail,
   MessageCircle,
   MoreVertical,
@@ -178,51 +179,86 @@ export function LinktreePageClient({ initialData }: LinktreePageClientProps) {
                               {isCurrentPlaying ? (
                                 <Pause className="h-4 w-4" aria-hidden="true" />
                               ) : (
-                                <Play className="h-4 w-4 translate-x-[0.5px]" aria-hidden="true" />
+                                <Play
+                                  className="h-4 w-4 translate-x-[0.5px]"
+                                  aria-hidden="true"
+                                />
                               )}
                             </span>
                           </button>
 
-                          {/* Center Title & Optional Platform Subtext */}
-                          <button
-                            type="button"
-                            onClick={() => playTrack(item)}
-                            className="flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-center px-1 text-center"
-                          >
-                            <span className="line-clamp-2 text-[0.875rem] font-medium leading-[1.35] text-[#111111]">
-                              {item.title}
-                            </span>
+                          {/* Center Title: Opens direct YouTube/Spotify/Drive link if present, else plays preview */}
+                          {item.externalUrl ? (
+                            <a
+                              href={item.externalUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex min-w-0 flex-1 flex-col items-center justify-center px-1 text-center"
+                            >
+                              <span className="line-clamp-2 text-[0.875rem] font-medium leading-[1.35] text-[#111111]">
+                                {item.title}
+                              </span>
 
-                            {item.platformNote && (
-                              <span className="mt-1 inline-flex items-center gap-1.5 text-[0.72rem] font-medium text-[#555555]">
-                                <svg
-                                  viewBox="0 0 24 24"
-                                  className="h-3.5 w-3.5 text-[#555555]"
-                                  fill="currentColor"
+                              {item.platformNote && (
+                                <span className="mt-1 inline-flex items-center gap-1.5 text-[0.72rem] font-medium text-[#555555]">
+                                  {item.sourcePlatform === "youtube" ? (
+                                    <svg
+                                      viewBox="0 0 24 24"
+                                      className="h-3.5 w-3.5 text-[#555555]"
+                                      fill="currentColor"
+                                      aria-hidden="true"
+                                    >
+                                      <rect x="2" y="5" width="20" height="14" rx="4" />
+                                      <polygon points="10,9 16,12 10,15" fill="#ffffff" />
+                                    </svg>
+                                  ) : (
+                                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                                  )}
+                                  <span>{item.platformNote}</span>
+                                </span>
+                              )}
+                            </a>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => playTrack(item)}
+                              className="flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-center px-1 text-center"
+                            >
+                              <span className="line-clamp-2 text-[0.875rem] font-medium leading-[1.35] text-[#111111]">
+                                {item.title}
+                              </span>
+
+                              {item.platformNote && (
+                                <span className="mt-1 inline-flex items-center gap-1.5 text-[0.72rem] font-medium text-[#555555]">
+                                  <svg
+                                    viewBox="0 0 24 24"
+                                    className="h-3.5 w-3.5 text-[#555555]"
+                                    fill="currentColor"
+                                    aria-hidden="true"
+                                  >
+                                    <rect x="2" y="5" width="20" height="14" rx="4" />
+                                    <polygon points="10,9 16,12 10,15" fill="#ffffff" />
+                                  </svg>
+                                  <span>{item.platformNote}</span>
+                                </span>
+                              )}
+
+                              {isCurrentPlaying && (
+                                <span
                                   aria-hidden="true"
+                                  className="mt-1 inline-flex h-3 items-end gap-0.5"
                                 >
-                                  <rect x="2" y="5" width="20" height="14" rx="4" />
-                                  <polygon points="10,9 16,12 10,15" fill="#ffffff" />
-                                </svg>
-                                <span>{item.platformNote}</span>
-                              </span>
-                            )}
-
-                            {isCurrentPlaying && (
-                              <span
-                                aria-hidden="true"
-                                className="mt-1 inline-flex h-3 items-end gap-0.5"
-                              >
-                                {[0, 0.16, 0.3].map((delay, i) => (
-                                  <span
-                                    key={i}
-                                    style={{ animationDelay: `${delay}s` }}
-                                    className="eq-bar h-2.5 w-[2.5px] rounded-full bg-[#111111]"
-                                  />
-                                ))}
-                              </span>
-                            )}
-                          </button>
+                                  {[0, 0.16, 0.3].map((delay, i) => (
+                                    <span
+                                      key={i}
+                                      style={{ animationDelay: `${delay}s` }}
+                                      className="eq-bar h-2.5 w-[2.5px] rounded-full bg-[#111111]"
+                                    />
+                                  ))}
+                                </span>
+                              )}
+                            </button>
+                          )}
 
                           {/* Right 3-Dot Action Menu Button */}
                           <button
@@ -303,7 +339,9 @@ export function LinktreePageClient({ initialData }: LinktreePageClientProps) {
             </div>
 
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-[#4a4a4a]">
-              <span>© {new Date().getFullYear()} {profile.name}. All rights reserved.</span>
+              <span>
+                © {new Date().getFullYear()} {profile.name}. All rights reserved.
+              </span>
               <span aria-hidden="true">·</span>
               <Link
                 href="/admin"

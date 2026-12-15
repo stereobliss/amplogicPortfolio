@@ -9,10 +9,14 @@ export type AudioProfile =
   | "playful-kids"
   | "indie-master";
 
+export type SourcePlatform = "youtube" | "spotify" | "drive" | "custom";
+
 export interface PortfolioItem {
   id: string;
   title: string;
   subtitle: string;
+  externalUrl?: string;
+  sourcePlatform?: SourcePlatform;
   platformNote?: string;
   categoryId: string;
   categoryLabel: string;
@@ -20,6 +24,7 @@ export interface PortfolioItem {
   year: string;
   duration: string;
   image: string;
+  fetchedImage?: string;
   description: string;
   deliverables: string[];
   audioProfile: AudioProfile;
