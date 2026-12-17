@@ -8,6 +8,7 @@ import {
   MessageCircle,
   MoreVertical,
   Pause,
+  Phone,
   Play,
   Share,
 } from "lucide-react";
@@ -239,29 +240,36 @@ export function LinktreePageClient({ initialData }: LinktreePageClientProps) {
             ))}
           </div>
 
-          {/* Minimal Linktree Social & Copyright Footer */}
+          {/* Minimal Linktree Social & Contact Footer */}
           <footer className="mt-12 border-t border-black/10 pt-7 text-center">
             <div className="flex items-center justify-center gap-3">
               <a
-                href="https://wa.me/919999999999"
+                href="tel:+918669921234"
+                aria-label="Call Amplogic Audio at 8669921234"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#111111] shadow-[0_2px_6px_rgba(0,0,0,0.08)] transition-transform hover:-translate-y-0.5"
+              >
+                <Phone className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a
+                href="https://wa.me/918669921234"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 aria-label="WhatsApp Amplogic Audio"
                 className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#111111] shadow-[0_2px_6px_rgba(0,0,0,0.08)] transition-transform hover:-translate-y-0.5"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
               </a>
               <a
-                href="mailto:studio@amplogicaudio.com"
-                aria-label="Email Amplogic Audio"
+                href="mailto:info@amplogicaudio.com"
+                aria-label="Email Amplogic Audio at info@amplogicaudio.com"
                 className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#111111] shadow-[0_2px_6px_rgba(0,0,0,0.08)] transition-transform hover:-translate-y-0.5"
               >
                 <Mail className="h-4 w-4" aria-hidden="true" />
               </a>
               <a
-                href="https://instagram.com"
+                href="https://www.instagram.com/amplogic_audio_academy?gwpx=NWhxZGEzYWM0Nzls"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 aria-label="Instagram Amplogic Audio"
                 className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#111111] shadow-[0_2px_6px_rgba(0,0,0,0.08)] transition-transform hover:-translate-y-0.5"
               >
@@ -278,28 +286,32 @@ export function LinktreePageClient({ initialData }: LinktreePageClientProps) {
                   <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
                 </svg>
               </a>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-medium text-[#262626]">
               <a
-                href="https://www.youtube.com/@Amplogic_Audio"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="YouTube Amplogic Audio"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#111111] shadow-[0_2px_6px_rgba(0,0,0,0.08)] transition-transform hover:-translate-y-0.5"
+                href="tel:+918669921234"
+                className="hover:text-[#111111] hover:underline underline-offset-2"
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-4 w-4"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.9"
-                  aria-hidden="true"
-                >
-                  <rect x="2" y="5" width="20" height="14" rx="4" />
-                  <polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none" />
-                </svg>
+                +91 8669921234
+              </a>
+              <span aria-hidden="true">/</span>
+              <a
+                href="tel:+919096543519"
+                className="hover:text-[#111111] hover:underline underline-offset-2"
+              >
+                +91 9096543519
+              </a>
+              <span aria-hidden="true">·</span>
+              <a
+                href="mailto:info@amplogicaudio.com"
+                className="hover:text-[#111111] hover:underline underline-offset-2"
+              >
+                info@amplogicaudio.com
               </a>
             </div>
 
-            <p className="mt-4 text-xs font-medium text-[#4a4a4a]">
+            <p className="mt-2.5 text-xs font-medium text-[#4a4a4a]">
               © {new Date().getFullYear()} {profile.name}. All rights reserved.
             </p>
           </footer>
